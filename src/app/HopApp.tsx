@@ -119,7 +119,7 @@ export default function HopApp() {
                 <Link
                   to={t.path}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[11px] ${active ? 'font-semibold text-ink' : 'text-muted'}`}
+                  className={`hop-press flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[11px] ${active ? 'font-semibold text-ink' : 'text-muted'}`}
                 >
                   <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? 'bg-ink text-paper' : ''}`}>
                     <t.icon className="h-[18px] w-[18px]" aria-hidden="true" />

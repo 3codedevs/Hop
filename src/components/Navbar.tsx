@@ -14,13 +14,18 @@ const LINKS = [
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-        <circle cx="6" cy="17" r="3.2" fill="currentColor" />
-        <circle cx="18" cy="7" r="3.2" fill="var(--color-signal)" />
-        <path d="M6 17 C 9 6, 15 18, 18 7" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+    <span className={`hop-logo inline-flex items-baseline text-[23px] leading-none font-bold tracking-[-0.045em] ${className}`} role="img" aria-label="hop">
+      <span aria-hidden="true">h</span>
+      {/* The "o" is a map pin with the route arrow swooping through it */}
+      <svg viewBox="0 0 26 30" className="mx-[0.02em] h-[1.08em] w-[0.94em] translate-y-[0.06em] self-end overflow-visible" aria-hidden="true">
+        <g className="hop-logo-pin">
+          <path d="M13 29c-.7 0-1.2-.5-1.6-1C7.3 23 3 18.2 3 12.2a10 10 0 0 1 20 0c0 6-4.3 10.8-8.4 15.8-.4.5-.9 1-1.6 1z" fill="var(--color-signal)" />
+          <circle cx="13" cy="12.2" r="3.4" fill="var(--color-paper)" />
+        </g>
+        <path className="hop-logo-arrow" d="M4 20.5c5 .2 9.6-3 13.4-9.6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none" pathLength={1} />
+        <path className="hop-logo-head" d="M13.4 10.2 17.6 10.6 17.6 14.9" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
-      <span className="text-[19px] font-semibold tracking-[-0.03em]">hop</span>
+      <span aria-hidden="true">p</span>
     </span>
   );
 }

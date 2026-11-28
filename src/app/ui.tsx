@@ -54,7 +54,7 @@ const VARIANTS: Record<Variant, string> = {
 /** A real button for a feature we haven't built: it says so instead of doing nothing. */
 export function SoonButton({ feature, label, icon: Icon, variant = 'secondary', className = '', children }: { feature: string; label?: string; icon?: LucideIcon; variant?: Variant; className?: string; children?: ReactNode }) {
   return (
-    <button type="button" onClick={() => soon(feature)} className={`inline-flex items-center gap-2 ${VARIANTS[variant]} ${className}`}>
+    <button type="button" onClick={() => soon(feature)} className={`hop-press inline-flex items-center gap-2 ${VARIANTS[variant]} ${className}`}>
       <span className="flex items-center gap-2">
         {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
         {children ?? label ?? feature}

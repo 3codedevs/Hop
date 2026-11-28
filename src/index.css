@@ -285,3 +285,48 @@ input[type="range"].hop-range-light::-moz-range-thumb {
 .hop-paper .maplibregl-user-location-dot::before {
   background-color: #2563eb;
 }
+
+/* Logo: the pin drops in once, the arrow redraws on hover */
+.hop-logo-pin {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hop-pin-drop 0.8s var(--ease-expo) 0.15s both;
+}
+.hop-logo:hover .hop-logo-arrow {
+  animation: hop-arrow-draw 0.7s var(--ease-expo);
+}
+.hop-logo:hover .hop-logo-head {
+  animation: hop-head-pop 0.7s var(--ease-expo);
+}
+@keyframes hop-pin-drop {
+  0% { transform: translateY(-55%) scale(0.7); opacity: 0; }
+  60% { transform: translateY(4%) scale(1.04); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes hop-arrow-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes hop-head-pop {
+  0%, 55% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Tactile press on app buttons */
+.hop-press {
+  transition: transform 0.15s var(--ease-expo);
+}
+.hop-press:active {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hop-logo-pin,
+  .hop-logo:hover .hop-logo-arrow,
+  .hop-logo:hover .hop-logo-head {
+    animation: none;
+  }
+  .hop-press:active {
+    transform: none;
+  }
+}
