@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, Clock, Flag, Navigation, Share2 } from 'lucide-react';
+import { ArrowRight, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Clock, Flag, Navigation, Share2 } from 'lucide-react';
 import type { Leg, Money, PlanResponse, TrafficLevel, TripOption } from '../../../shared/types';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
@@ -9,9 +9,10 @@ import { usePlan, type TripQuery } from '../api';
 import { duration, lagosNow, money, naira } from '../format';
 import { HopMap, type MapPoint } from '../HopMap';
 import { MapLayout } from '../MapLayout';
-import { PREFS, homePath, isPrefer, planPath } from '../paths';
-import { rememberTrip, toast } from '../store';
-import { SoonButton } from '../ui';
+import { PREFS, homePath, isPrefer, planPath, tripPath } from '../paths';
+import { LeaveTimeDialog } from '../features/LeaveTimeDialog';
+import { ReportDialog } from '../features/ReportDialog';
+import { isRouteSaved, rememberTrip, toast, toggleRoute, useSavedRoutes } from '../store';
 
 const TRAFFIC_TONE: Record<TrafficLevel, string> = {
   clear: 'bg-go/15 text-go',
@@ -59,7 +60,7 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
     <MapLayout
       initialSnap="half"
       resetKey={optId ?? 'list'}
-      map={(padding) => <HopMap legs={shown?.legs} points={points} time={t ?? undefined} padding={padding} />}
+      map={(padding) => <HopMap legs={shown?.legs} points={points} time={t ?? undefined} padding={padding} view="clean" />}
       header={
         <div className="flex items-start gap-2">
           <Link
@@ -77,7 +78,11 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px]">
                 <span className="num rounded-full bg-ink/6 px-2.5 py-1">Leave {data.departAt}</span>
                 <span className="num rounded-full bg-ink/6 px-2.5 py-1">{data.distanceKm} km</span>
-                <span className={`rounded-full px-2.5 py-1 font-medium ${TRAFFIC_TONE[data.traffic.level]}`}>{data.traffic.label}</span>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${TRAFFIC_TONE[data.traffic.level]}`}>
+                  {data.traffic.source !== 'simulated' && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
+                  {data.traffic.label}
+                  {data.traffic.source !== 'simulated' && <span className="sr-only">, live</span>}
+                </span>
               </div>
             </div>
           ) : (
@@ -85,7 +90,7 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
           )}
         </div>
       }
-      footer={selected && data ? <TripActions plan={data} /> : undefined}
+      footer={selected && data ? <TripActions plan={data} query={{ from, to, t: t ?? '', prefer }} opt={selected.id} /> : undefined}
     >
       {error && <ErrorState message={error} />}
       {loading && <Skeleton />}
@@ -96,6 +101,7 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
 
 function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
   const reduce = useReducedMotion();
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const [pick, ...rest] = plan.options;
   const saving = savingVsRide(pick, plan);
   return (
@@ -121,8 +127,11 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
         <span className="flex items-center gap-2 text-[14px]">
           <Clock className="h-4 w-4 shrink-0 text-signal-deep" aria-hidden="true" /> Would leaving earlier save time?
         </span>
-        <SoonButton feature="Best time to leave" label="Check" variant="ghost" />
+        <button type="button" onClick={() => setLeaveOpen(true)} className="inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-medium text-signal-deep hover:bg-ink/5">
+          Check
+        </button>
       </div>
+      <LeaveTimeDialog open={leaveOpen} onClose={() => setLeaveOpen(false)} trip={query} />
 
       <div className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="Rank options by">
         {PREFS.map((p) => (
@@ -148,7 +157,12 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
       </ol>
 
       <p className="mt-5 text-[12px] leading-relaxed text-muted">
-        Fares are estimates. Lagos has no published BRT or danfo timetable, so times come from typical traffic for the hour you leave. Traffic is simulated for the demo.
+        Fares are estimates. Lagos has no published BRT or danfo timetable, so bus and train times are estimates for the hour you leave.{' '}
+        {plan.traffic.source === 'simulated'
+          ? 'Road traffic is simulated for the demo.'
+          : `Road traffic is live from Google${
+              plan.traffic.delayMinutes ? `, adding about ${plan.traffic.delayMinutes} minutes to this trip by car` : ''
+            }.`}
       </p>
     </div>
   );
@@ -198,6 +212,8 @@ function OptionRow({ option, to, saving }: { option: TripOption; to: string; sav
 
 function TripDetails({ plan, option }: { plan: PlanResponse; option: TripOption }) {
   const saving = savingVsRide(option, plan);
+  const [reporting, setReporting] = useState(false);
+  const onRoute = [...new Set(option.legs.flatMap((l) => [l.fromId, l.toId]).filter((x): x is string => !!x))];
   return (
     <div>
       <ModeStrip legs={option.legs} />
@@ -220,7 +236,10 @@ function TripDetails({ plan, option }: { plan: PlanResponse; option: TripOption 
         <Stop label={`Arrive at ${plan.to.name}`} time={option.arriveAt} kind="to" />
       </ol>
 
-      <SoonButton feature="Reporting a problem on this route" label="Report a jam, flood or missing bus" icon={Flag} variant="ghost" className="mt-3 -ml-3" />
+      <button type="button" onClick={() => setReporting(true)} className="mt-3 -ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[14px] text-muted hover:text-ink">
+        <Flag className="h-4 w-4" aria-hidden="true" /> Report a jam, flood or missing bus
+      </button>
+      <ReportDialog open={reporting} onClose={() => setReporting(false)} suggest={onRoute} />
       <p className="mt-3 text-[12px] leading-relaxed text-muted">
         Fares are estimates and can change with fuel prices and demand. Ask the conductor before you board a danfo.
       </p>
@@ -228,15 +247,24 @@ function TripDetails({ plan, option }: { plan: PlanResponse; option: TripOption 
   );
 }
 
-function TripActions({ plan }: { plan: PlanResponse }) {
+function TripActions({ plan, query, opt }: { plan: PlanResponse; query: TripQuery; opt: string }) {
+  const saved = isRouteSaved(useSavedRoutes(), query);
   return (
     <div className="grid grid-cols-[1fr_auto_auto] gap-2">
-      <SoonButton feature="Live trips with rerouting" label="Start trip" icon={Navigation} variant="accent" />
+      <Link to={tripPath({ ...query, opt })} className="hop-press inline-flex h-13 items-center justify-center gap-2 rounded-full bg-signal px-6 text-[15px] font-semibold text-[#0E0F0C]">
+        <Navigation className="h-4 w-4" aria-hidden="true" /> Start trip
+      </Link>
       <button type="button" onClick={() => share(plan)} aria-label="Share this trip" className="grid h-13 w-13 place-items-center rounded-full bg-surface ring-1 ring-line hover:ring-ink/40">
         <Share2 className="h-5 w-5" />
       </button>
-      <button type="button" onClick={() => toast('Saved routes are coming soon.')} aria-label="Save this route" className="grid h-13 w-13 place-items-center rounded-full bg-surface ring-1 ring-line hover:ring-ink/40">
-        <Bookmark className="h-5 w-5" />
+      <button
+        type="button"
+        onClick={() => toast(toggleRoute({ from: query.from, to: query.to, t: query.t }) ? 'Route saved. Find it in Trips.' : 'Route removed from saved.')}
+        aria-label={saved ? 'Remove from saved routes' : 'Save this route'}
+        aria-pressed={saved}
+        className={`grid h-13 w-13 place-items-center rounded-full ring-1 ${saved ? 'bg-ink text-paper ring-ink' : 'bg-surface ring-line hover:ring-ink/40'}`}
+      >
+        {saved ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
       </button>
     </div>
   );

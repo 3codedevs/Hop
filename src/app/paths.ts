@@ -8,6 +8,7 @@ const qs = (p: Params) => {
 };
 
 export const planPath = (p: Params) => `/app/plan${qs(p)}`;
+export const tripPath = (p: Params) => `/app/go${qs(p)}`;
 export const homePath = (p: Params = {}) => `/app${qs(p)}`;
 
 export const DEMO_TRIP = { from: 'yaba', to: 'lekki-phase-1', t: '08:00' } as const;

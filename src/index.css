@@ -330,3 +330,54 @@ input[type="range"].hop-range-light::-moz-range-thumb {
     transform: none;
   }
 }
+
+/* Live trip: you, moving along the route */
+.hop-vehicle {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #0e0f0c;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 0 rgb(255 90 31 / 0.55), 0 3px 10px rgb(14 15 12 / 0.4);
+  animation: hop-vehicle-pulse 1.8s ease-out infinite;
+}
+.hop-dark .hop-vehicle {
+  background: #edebe6;
+  border-color: #121211;
+}
+@keyframes hop-vehicle-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(255 90 31 / 0.55), 0 3px 10px rgb(14 15 12 / 0.4); }
+  100% { box-shadow: 0 0 0 16px rgb(255 90 31 / 0), 0 3px 10px rgb(14 15 12 / 0.4); }
+}
+
+/* A reported jam on the route */
+.hop-jam {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #e5484d;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 12px rgb(14 15 12 / 0.4);
+  animation: hop-jam-in 0.5s cubic-bezier(0.16, 1, 0.3, 1), hop-jam-pulse 1.4s ease-out 0.5s infinite;
+}
+.hop-jam::after {
+  content: '!';
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #fff;
+  font: 700 13px/1 system-ui, sans-serif;
+}
+@keyframes hop-jam-in {
+  from { scale: 0.2; opacity: 0; }
+}
+@keyframes hop-jam-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(229 72 77 / 0.6), 0 3px 12px rgb(14 15 12 / 0.4); }
+  100% { box-shadow: 0 0 0 20px rgb(229 72 77 / 0), 0 3px 12px rgb(14 15 12 / 0.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hop-vehicle,
+  .hop-jam {
+    animation: none;
+  }
+}

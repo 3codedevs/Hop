@@ -2,6 +2,8 @@
 
 These patterns were collected by rendering eight professionally built sites (a developer portfolio and its seven live projects) and recording their fonts, palettes, layout and motion. Borrow the mechanism, never the look: no site should be recognisable in your result.
 
+All eight sites are brand, portfolio and product sites with a motion budget of 2–3 (see `site-types.md`). Patterns marked **(2+)** below are only for profiles with that budget. The rest work at level 0–1 too: numbered rows, plate captions, chapter labels, stat counters and the solid nav.
+
 ## The reference set at a glance
 
 | Site type | Type | Palette | Signature |
@@ -19,7 +21,7 @@ House style they share: Lenis smooth scroll, one expo ease curve, one or two fam
 
 ## Patterns
 
-**Huge light headline.** A single word or short line at 150–300px, weight 200–300, slightly negative tracking. Instant confidence. Best for portfolios and brand pages; on product pages keep it to the hero.
+**Huge light headline.** (2+) A single word or short line at 150–300px, weight 200–300, slightly negative tracking. Instant confidence. Best for portfolios and brand pages; on product pages keep it to the hero.
 
 **Greyed or italic second half.** "Your ride in *three steps*." Hierarchy inside one sentence without a second style. Use on most section headlines.
 
@@ -27,7 +29,7 @@ House style they share: Lenis smooth scroll, one expo ease curve, one or two fam
 
 **Photo or icon inside the headline.** A small rounded photo or icon tile sitting inline between words. Use once, in the hero, with a real photo.
 
-**Sticky pair.** Numbered steps on one side; as each step reaches the middle of the screen it lights up and the phone mockup or image on the other side changes. The clearest way to explain a flow.
+**Sticky pair.** (2+, or a plain side-by-side list at level 0–1) Numbered steps on one side; as each step reaches the middle of the screen it lights up and the phone mockup or image on the other side changes. The clearest way to explain a flow.
 
 **Numbered rows with hairlines.** Instead of feature cards: number, small label, large title, one paragraph, a hairline between rows. Pairs well with a sticky photo on the other side.
 
@@ -35,16 +37,18 @@ House style they share: Lenis smooth scroll, one expo ease curve, one or two fam
 
 **Chapter labels.** "No. 3  Corridors" or "(02) The sound". Numbering gives a long page structure and lets the visitor feel progress.
 
-**Dark chapter.** One or two sections in near-black inside an otherwise light page, opening from an inset rounded panel to full width as they scroll in. Use for the set-piece and for maps or photo stories.
+**Dark chapter.** (2+) One or two sections in near-black inside an otherwise light page, opening from an inset rounded panel to full width as they scroll in. Use for the set-piece and for maps or photo stories.
 
 **Live readout.** A big name or number with a status and one sentence ("CMS / Marina · Alert · A bus was reported missing six minutes ago."). Use where the product has live data.
 
-**Scroll-controlled variable (the set-piece).** A sticky full-screen stage whose content is driven entirely by scroll position: time of day, a journey, a balance over years, a walk through a door. See the table in SKILL.md, step 3.
+**Scroll-controlled variable (the set-piece).** (2+) A sticky full-screen stage whose content is driven entirely by scroll position: time of day, a journey, a balance over years, a walk through a door. See the table in SKILL.md, step 3.
 
-**Paragraph fill.** A large statement paragraph whose words go from faint to full as it scrolls through. Use once per page for the key argument.
+**Paragraph fill.** (2+) A large statement paragraph whose words go from faint to full as it scrolls through. Use once per page for the key argument.
 
-**Words that split.** Two words that move apart as you scroll ("Lagos ← → Worldwide"). Strong for brand and music pages; usually too playful for a product.
+**Words that split.** (3) Two words that move apart as you scroll ("Lagos ← → Worldwide"). Strong for brand and music pages; usually too playful for a product.
 
-**Dark footer with an oversized wordmark.** A closing line, the primary action, credits, then the brand name very large and very faint, cropped by the bottom edge.
+**Dark footer with an oversized wordmark.** (2+, brand, portfolio and product sites only) A closing line, the primary action, credits, then the brand name very large and very faint, cropped by the bottom edge. It's now on so many AI-built sites that it reads as a template ending. Use it only when the brand name itself is worth remembering, never on school, clinic, government, shop or service sites. For those, use an **information footer**: phone, WhatsApp, address with a directions link, hours and key links, on the normal page background.
+
+**Dark sections at level 0–1.** A static dark band (no motion) is fine for one emphasis point, but don't put the contact details in it on a site for older visitors. Light background and large text are easier to read and copy from.
 
 **Solid slim nav with a progress bar.** Wordmark, four or five links, one primary button, a 2px accent progress line on top. Switches to dark over dark chapters.

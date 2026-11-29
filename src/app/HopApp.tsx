@@ -4,11 +4,13 @@ import { Link } from '../components/Link';
 import { Logo } from '../components/Navbar';
 import { useLocationKey } from '../lib/router';
 import { AccountScreen } from './screens/AccountScreen';
+import { AdminScreen } from './screens/AdminScreen';
 import { CarScreen } from './screens/CarScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MapScreen } from './screens/MapScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { RentScreen } from './screens/RentScreen';
+import { TripScreen } from './screens/TripScreen';
 import { TripsScreen } from './screens/TripsScreen';
 import { themeStore, useDark, useRole } from './store';
 import { Toaster } from './ui';
@@ -26,11 +28,13 @@ const TABS: { id: Tab; label: string; path: string; icon: LucideIcon }[] = [
 const ROUTES: Record<string, { tab: Tab; title: string }> = {
   '/app': { tab: 'plan', title: 'Plan a trip' },
   '/app/plan': { tab: 'plan', title: 'Your options' },
+  '/app/go': { tab: 'plan', title: 'Your trip' },
   '/app/map': { tab: 'map', title: 'Live map' },
   '/app/rent': { tab: 'rent', title: 'Rent a car' },
   '/app/rent/car': { tab: 'rent', title: 'Car details' },
   '/app/trips': { tab: 'trips', title: 'Your trips' },
   '/app/account': { tab: 'account', title: 'Account' },
+  '/app/admin': { tab: 'account', title: 'Staff dashboard' },
 };
 
 
@@ -60,11 +64,13 @@ export default function HopApp() {
   let screen;
   switch (path) {
     case '/app/plan': screen = <PlanScreen params={q} />; break;
+    case '/app/go': screen = <TripScreen key={key} params={q} />; break;
     case '/app/map': screen = <MapScreen />; break;
     case '/app/rent': screen = <RentScreen params={q} />; break;
     case '/app/rent/car': screen = <CarScreen id={q.get('id') ?? ''} params={q} />; break;
     case '/app/trips': screen = <TripsScreen />; break;
     case '/app/account': screen = <AccountScreen />; break;
+    case '/app/admin': screen = <AdminScreen />; break;
     default: screen = <HomeScreen params={q} />;
   }
 
@@ -133,6 +139,8 @@ export default function HopApp() {
       </nav>
 
       <Toaster />
+      {/* Dialogs render here, above the tab bar and inside the theme */}
+      <div id="hop-layer" />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -50,9 +50,18 @@ function localApi(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), localApi()],
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
+export default defineConfig(({ mode }) => {
+  // Server-only keys for the local API (live traffic). They stay out of the
+  // browser bundle because they don't start with VITE_.
+  const env = loadEnv(mode, process.cwd(), '')
+  for (const key of ['GOOGLE_MAPS_API_KEY']) {
+    if (env[key] && !process.env[key]) process.env[key] = env[key]
+  }
+
+  return {
+    plugins: [react(), tailwindcss(), localApi()],
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+  }
 })

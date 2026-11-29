@@ -14,6 +14,35 @@ npm run build
 npm run lint
 ```
 
+## Live traffic
+
+The trip planner uses live road traffic when a key is set, and Hop's simulated Lagos model otherwise.
+
+1. In Google Cloud, create a project, enable the **Routes API**, and create an API key. This needs a billing account. TomTom has no live traffic for Nigeria.
+2. Copy `.env.example` to `.env.local` and set `GOOGLE_MAPS_API_KEY`.
+3. Restart `npm run dev`.
+4. On Vercel, add the same variable under Project → Settings → Environment Variables, then redeploy.
+
+How it works (`server/liveTraffic.ts`):
+- For each trip, Hop asks the provider for a driving route at the leave time, and compares the time with traffic to the time on empty roads.
+- Hop's own model is scaled to match that reading, so the ride and bus legs reflect real conditions.
+- Readings are cached for 5 minutes per trip.
+- If the provider fails or takes longer than 2.5 seconds, Hop quietly uses the simulated model.
+
+The live map's hour-by-hour traffic colours are still simulated.
+
+## Live trip and rerouting
+
+Start trip on any option plays the trip back at 30–120× speed (`/app/go`). About a fifth of the way in, a jam appears on the road ahead, or you can report one yourself.
+- `src/app/liveTrip.ts` puts the jam on the route and finds the last stop before it where you can still change.
+- `GET /api/reroute` (`server/reroute.ts`) adds a 28-minute delay to every road through the jam, then compares every way on from that stop, including the same car on a road that goes round it.
+- Hop only suggests a change that saves at least 5 minutes, and never "the bus you're already on". The suggested road is drawn dashed in orange before you choose.
+
+## Demo account features
+
+Saved places, saved routes and cars, best time to leave (`GET /api/leave`), traffic reports, ID check, booking with a test card, owner messages, car listings, payouts, notifications, five languages for the Plan home screen, and a staff dashboard (`/app/admin`).
+All of it is kept in the browser's local storage and marked as a demo where it pretends. Nothing is sent anywhere. Reset it from Account.
+
 ## How it’s built
 
 - **Frontend:** React 19, Vite, Tailwind v4, framer-motion, MapLibre with Hop’s own map style (OpenFreeMap tiles).

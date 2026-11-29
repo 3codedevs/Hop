@@ -1,4 +1,4 @@
-import type { Leg, LngLat, Money, Place, PlanResponse, Prefer, TravelMode, TripOption } from '../shared/types.js';
+import type { Leg, LngLat, Money, Place, PlanResponse, Prefer, TrafficSource, TravelMode, TripOption } from '../shared/types.js';
 import { BRIDGES, LINES, PLACES, PLACE_BY_ID, PRICES, type Line } from './data/network.js';
 import { road } from './roads.js';
 import { simulatedTraffic, trafficLevel, type Traffic } from './traffic.js';
@@ -26,10 +26,10 @@ export function km(a: LngLat, b: LngLat) {
 }
 
 /** Real road distance where we have it; otherwise an estimate, longer across the lagoon. */
-const roadKm = (a: Place, b: Place) => road(a.id, b.id)?.km ?? km(a.lngLat, b.lngLat) * (a.side !== b.side ? 1.5 : 1.3);
+export const roadKm = (a: Place, b: Place) => road(a.id, b.id)?.km ?? km(a.lngLat, b.lngLat) * (a.side !== b.side ? 1.5 : 1.3);
 const railKm = (a: Place, b: Place) => km(a.lngLat, b.lngLat) * 1.1;
 
-function roadPath(a: Place, b: Place): LngLat[] {
+export function roadPath(a: Place, b: Place): LngLat[] {
   const real = road(a.id, b.id);
   if (real) return real.path;
   if (a.side === b.side) return [a.lngLat, b.lngLat];
@@ -213,7 +213,7 @@ function edgesToLegs(edges: Edge[], t: Traffic): Leg[] {
       detail = `About ${distance.toFixed(1)} km`;
     }
 
-    legs.push({ mode, color: line && line.mode !== 'danfo' ? line.color : undefined, from: from.name, to: to.name, minutes: Math.round(minutes), cost: legFare(mode, distance, t), instruction, detail, path });
+    legs.push({ mode, color: line && line.mode !== 'danfo' ? line.color : undefined, from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: Math.round(minutes), cost: legFare(mode, distance, t), instruction, detail, path });
     i = j + 1;
   }
   return legs;
@@ -295,7 +295,7 @@ function transitOptions(from: Place, to: Place, t: Traffic, depart: number): Tri
   return all.filter((o) => !all.some((x) => x !== o && x.minutes <= o.minutes && mid(x.cost) <= mid(o.cost)));
 }
 
-function roadOptions(from: Place, to: Place, t: Traffic, depart: number): TripOption[] {
+export function roadOptions(from: Place, to: Place, t: Traffic, depart: number): TripOption[] {
   const d = roadKm(from, to);
   const drive = (d / 34) * 60 * t.factor(from, to);
   const path = roadPath(from, to);
@@ -312,7 +312,7 @@ function roadOptions(from: Place, to: Place, t: Traffic, depart: number): TripOp
     title: 'Ride-hail',
     minutes: rideMin,
     cost: rideCost,
-    legs: [{ mode: 'ride', from: from.name, to: to.name, minutes: rideMin, cost: rideCost, instruction: `Ride-hail to ${to.name}`, detail: `Pickup in about ${pickup} min${surge > 1.25 ? ' · rush-hour pricing' : ''}`, path }],
+    legs: [{ mode: 'ride', from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: rideMin, cost: rideCost, instruction: `Ride-hail to ${to.name}`, detail: `Pickup in about ${pickup} min${surge > 1.25 ? ' · rush-hour pricing' : ''}`, path }],
     arriveAt: clock(depart + rideMin),
     tags: [],
     note: '',
@@ -328,7 +328,7 @@ function roadOptions(from: Place, to: Place, t: Traffic, depart: number): TripOp
     title: 'Self-drive',
     minutes: driveMin,
     cost: rentCost,
-    legs: [{ mode: 'rental', from: from.name, to: to.name, minutes: driveMin, cost: rentCost, instruction: `Drive yourself to ${to.name}`, detail: `Car from ${naira(PRICES.rentalFromPerDay)} a day, plus about ${naira(fuel)} fuel`, path }],
+    legs: [{ mode: 'rental', from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: driveMin, cost: rentCost, instruction: `Drive yourself to ${to.name}`, detail: `Car from ${naira(PRICES.rentalFromPerDay)} a day, plus about ${naira(fuel)} fuel`, path }],
     arriveAt: clock(depart + driveMin),
     tags: [],
     note: '',
@@ -343,7 +343,7 @@ function roadOptions(from: Place, to: Place, t: Traffic, depart: number): TripOp
       title: 'Walk',
       minutes: walkMin,
       cost: { min: 0, max: 0, estimate: false },
-      legs: [{ mode: 'walk', from: from.name, to: to.name, minutes: walkMin, cost: null, instruction: `Walk to ${to.name}`, detail: `About ${straight.toFixed(1)} km`, path: [from.lngLat, to.lngLat] }],
+      legs: [{ mode: 'walk', from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: walkMin, cost: null, instruction: `Walk to ${to.name}`, detail: `About ${straight.toFixed(1)} km`, path: [from.lngLat, to.lngLat] }],
       arriveAt: clock(depart + walkMin),
       tags: [],
       note: '',
@@ -397,7 +397,11 @@ export interface PlanInput {
   prefer: Prefer;
 }
 
-export function plan({ from: fromId, to: toId, minuteOfDay, prefer }: PlanInput, traffic: Traffic = simulatedTraffic(minuteOfDay)): PlanResponse {
+export function plan(
+  { from: fromId, to: toId, minuteOfDay, prefer }: PlanInput,
+  traffic: Traffic = simulatedTraffic(minuteOfDay),
+  live: { source: TrafficSource; delayMinutes?: number } = { source: 'simulated' },
+): PlanResponse {
   const from = PLACE_BY_ID.get(fromId);
   const to = PLACE_BY_ID.get(toId);
   if (!from || !to) throw new Error('Unknown place');
@@ -427,7 +431,7 @@ export function plan({ from: fromId, to: toId, minuteOfDay, prefer }: PlanInput,
     departAt: at,
     prefer,
     distanceKm: Math.round(roadKm(from, to) * 10) / 10,
-    traffic: { ...level, source: 'simulated' },
+    traffic: { ...level, ...live },
     headline: sorted[0].title,
     reason: explain(sorted[0], sorted, level.label, at),
     options: sorted,

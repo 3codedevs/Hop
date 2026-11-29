@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Armchair, Bookmark, CarFront, ChevronLeft, Fuel, Gauge, MapPin, MessageCircle, Minus, Plus, ShieldCheck, Star, UserRound } from 'lucide-react';
+import { Armchair, Bookmark, BookmarkCheck, CarFront, ChevronLeft, Fuel, Gauge, MapPin, MessageCircle, Minus, Plus, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
 import { useCars } from '../api';
 import { CarPhoto } from '../cars';
 import { naira } from '../format';
-import { SoonButton } from '../ui';
+import { BookingDialog, MessageDialog } from '../features/CarDialogs';
+import { VerifyDialog } from '../features/AccountDialogs';
+import { savedCarsStore, toast, useSavedCars } from '../store';
 
 const POLICIES = [
   'Fuel is full to full: you get a full tank and return it full.',
@@ -20,6 +22,8 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
   const wantsDriver = params.get('driver') === '1';
   const [days, setDays] = useState(1);
   const [kmPerDay, setKmPerDay] = useState(60);
+  const [open, setOpen] = useState<'book' | 'message' | 'verify' | null>(null);
+  const savedCars = useSavedCars();
 
   if (loading) return <div className="shell py-10"><div className="h-96 animate-pulse rounded-[22px] bg-ink/6" /></div>;
   if (!car || !data) {
@@ -37,6 +41,12 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
   const driver = withDriver ? car.driverPerDay * days : 0;
   const fuel = ((kmPerDay * days * car.litresPer100km) / 100) * data.petrolPerLitre;
   const dueNow = rental + driver + car.deposit;
+  const saved = savedCars.includes(car.id);
+  const toggleSave = () => {
+    savedCarsStore.set(saved ? savedCars.filter((x) => x !== car.id) : [car.id, ...savedCars]);
+    toast(saved ? 'Removed from saved cars.' : 'Car saved. Find it in Trips.');
+  };
+  const pill = 'hop-press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-medium';
 
   return (
     <div className="shell pt-6 pb-28 lg:py-10">
@@ -70,8 +80,12 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
               </div>
             </div>
             <div className="flex gap-2">
-              <SoonButton feature="Saving cars" label="Save" icon={Bookmark} />
-              <SoonButton feature="Messaging owners" label="Message" icon={MessageCircle} />
+              <button type="button" onClick={toggleSave} aria-pressed={saved} className={`${pill} ${saved ? 'border-ink bg-ink text-paper' : 'border-line bg-surface hover:border-ink/40'}`}>
+                {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />} {saved ? 'Saved' : 'Save'}
+              </button>
+              <button type="button" onClick={() => setOpen('message')} className={`${pill} border-line bg-surface hover:border-ink/40`}>
+                <MessageCircle className="h-4 w-4" /> Message
+              </button>
             </div>
           </div>
 
@@ -166,7 +180,9 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
               </span>
             </div>
 
-            <SoonButton feature="Booking and payment" label="Request booking" variant="accent" className="mt-5 w-full" />
+            <button type="button" onClick={() => setOpen('book')} className="hop-press mt-5 inline-flex h-13 w-full items-center justify-center rounded-full bg-signal text-[15px] font-semibold text-[#0E0F0C]">
+              Request booking
+            </button>
             {!withDriver && <p className="mt-3 text-center text-[13px] text-muted">You’ll verify your ID and licence before pickup.</p>}
           </div>
         </aside>
@@ -178,8 +194,14 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
           <div className="num text-[18px] font-semibold">{naira(dueNow)}</div>
           <div className="text-[12px] text-muted">due when you book · deposit refunded</div>
         </div>
-        <SoonButton feature="Booking and payment" label="Book" variant="accent" className="h-12 px-5" />
+        <button type="button" onClick={() => setOpen('book')} className="hop-press inline-flex h-12 items-center rounded-full bg-signal px-6 text-[15px] font-semibold text-[#0E0F0C]">
+          Book
+        </button>
       </div>
+
+      <BookingDialog open={open === 'book'} onClose={() => setOpen(null)} car={car} days={days} withDriver={withDriver} total={dueNow} onVerify={() => setOpen('verify')} />
+      <MessageDialog open={open === 'message'} onClose={() => setOpen(null)} car={car} />
+      <VerifyDialog open={open === 'verify'} onClose={() => setOpen('book')} onDone={() => setTimeout(() => setOpen('book'), 900)} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpDown, Briefcase, ChevronDown, ChevronRight, House, Plus } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, LocateFixed } from 'lucide-react';
 import type { Prefer } from '../../../shared/types';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
@@ -10,9 +10,11 @@ import { HopMap, type MapPoint } from '../HopMap';
 import { MapLayout } from '../MapLayout';
 import { DEMO_TRIP, POPULAR_TRIPS, PREFS, isPrefer, planPath } from '../paths';
 import { PlacePicker } from '../PlacePicker';
-import { useRecent } from '../store';
+import { locateNearest, locatedMessage } from '../location';
+import { toast, useRecent } from '../store';
 import { useNetwork } from '../traffic';
-import { SoonButton } from '../ui';
+import { SavedPlaceChips } from '../features/SavedPlaces';
+import { useStrings } from '../i18n';
 
 const TIMES = [
   { value: '07:30', label: '07:30, morning rush' },
@@ -21,14 +23,15 @@ const TIMES = [
   { value: '18:00', label: '18:00, evening rush' },
 ];
 
-function greeting(t: string) {
+function greeting(t: string, s: ReturnType<typeof useStrings>) {
   const h = Number(t.slice(0, 2));
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  return h < 12 ? s.morning : h < 17 ? s.afternoon : s.evening;
 }
 
 export function HomeScreen({ params }: { params: URLSearchParams }) {
   const { data: places = [], error } = usePlaces();
   const recent = useRecent();
+  const s = useStrings();
   const [now] = useState(() => lagosNow());
   const { data: net } = useNetwork(now);
   const [from, setFrom] = useState(params.get('from') ?? '');
@@ -39,6 +42,17 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
     return isPrefer(p) ? p : 'best';
   });
   const [picking, setPicking] = useState<'from' | 'to' | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const locateMe = async () => {
+    setPicking(null);
+    setLocating(true);
+    const r = await locateNearest(places);
+    setLocating(false);
+    if ('error' in r) return toast(r.error);
+    setFrom(r.place.id);
+    toast(locatedMessage(r));
+  };
 
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
   const fromPlace = byId.get(from);
@@ -63,11 +77,11 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
     <>
       <MapLayout
         initialSnap="half"
-        map={(padding) => <HopMap points={points} time={time === 'now' ? undefined : time} padding={padding} />}
+        map={(padding) => <HopMap points={points} time={time === 'now' ? undefined : time} padding={padding} view="clean" connect />}
         header={
           <div>
-            <p className="text-[13px] text-muted">{greeting(now)}, Ada</p>
-            <h1 className="font-serif text-[30px] leading-[1.05] font-normal tracking-[-0.015em]">Where to?</h1>
+            <p className="text-[13px] text-muted">{greeting(now, s)}, Ada</p>
+            <h1 className="font-serif text-[30px] leading-[1.05] font-normal tracking-[-0.015em]">{s.whereTo}</h1>
           </div>
         }
         footer={
@@ -78,7 +92,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
               disabled={!canGo}
               className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-signal text-[16px] font-semibold text-[#0E0F0C] transition-opacity disabled:opacity-40"
             >
-              Find the best way
+              {s.findBest}
               <ArrowRight className="h-4 w-4" />
             </button>
             {same && <p className="mt-2 text-center text-[13px] text-signal-deep">Pick two different places.</p>}
@@ -87,9 +101,9 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
       >
         <form onSubmit={submit}>
           <div className="relative rounded-[20px] bg-surface ring-1 ring-line">
-            <Field kind="from" label="From" value={fromPlace?.name} placeholder="Choose where you start" onClick={() => setPicking('from')} />
+            <Field kind="from" label={s.from} value={fromPlace?.name} placeholder="Choose where you start" onClick={() => setPicking('from')} />
             <div className="mx-5 h-px bg-line" />
-            <Field kind="to" label="To" value={toPlace?.name} placeholder="Choose where you’re going" onClick={() => setPicking('to')} />
+            <Field kind="to" label={s.to} value={toPlace?.name} placeholder="Choose where you’re going" onClick={() => setPicking('to')} />
             <button
               type="button"
               onClick={() => {
@@ -127,9 +141,16 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
         </form>
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <SoonButton feature="Saved places" icon={House} label="Home" />
-          <SoonButton feature="Saved places" icon={Briefcase} label="Work" />
-          <SoonButton feature="Saved places" icon={Plus} label="Add" variant="ghost" />
+          <button
+            type="button"
+            onClick={() => void locateMe()}
+            disabled={locating}
+            className="hop-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] font-medium disabled:opacity-60"
+          >
+            <LocateFixed className={`h-4 w-4 ${locating ? 'animate-pulse text-signal-deep' : ''}`} aria-hidden="true" />
+            {locating ? 'Finding you…' : s.useLocation}
+          </button>
+          <SavedPlaceChips places={places} onGo={(id) => setTo(id)} />
         </div>
 
         <Link to={planPath({ ...DEMO_TRIP, prefer: 'best' })} className="group mt-6 block rounded-[20px] bg-night p-5 text-[#EDEBE6]">
@@ -173,6 +194,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
           setPicking(null);
         }}
         onClose={() => setPicking(null)}
+        onLocate={picking === 'from' ? () => void locateMe() : undefined}
       />
     </>
   );

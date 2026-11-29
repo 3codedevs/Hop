@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { CarFront, Plus, ShieldCheck, Star, UserRound } from 'lucide-react';
+import { Check, CarFront, Plus, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
 import { useCars } from '../api';
 import { CarPhoto } from '../cars';
 import { naira } from '../format';
-import { PageTitle, SoonButton } from '../ui';
+import { ListCarDialog, VerifyDialog } from '../features/AccountDialogs';
+import { useVerification } from '../store';
+import { PageTitle } from '../ui';
 
 const KINDS = ['All', 'Sedan', 'SUV', 'Hatchback', 'Bus'] as const;
 
@@ -14,6 +16,8 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
   const withDriver = params.get('driver') === '1';
   const [kind, setKind] = useState<(typeof KINDS)[number]>('All');
   const [autoOnly, setAutoOnly] = useState(false);
+  const [open, setOpen] = useState<'verify' | 'list' | null>(null);
+  const verified = useVerification().status === 'verified';
 
   const setDriver = (on: boolean) => navigate(on ? '/app/rent?driver=1' : '/app/rent', { replace: true });
   const cars = (data?.cars ?? [])
@@ -52,8 +56,16 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
           <p className="text-ink/80">No licence needed. Drivers are vetted, rated after every trip, and know Lagos traffic.</p>
         ) : (
           <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
-            <p className="text-ink/80">Self-drive needs a verified ID and driver’s licence. The check takes about a minute.</p>
-            <SoonButton feature="Instant ID and licence checks" label="Verify now" />
+            {verified ? (
+              <p className="flex items-center gap-2 text-ink/80"><Check className="h-4 w-4 text-go" /> Your licence is verified. You can book any self-drive car.</p>
+            ) : (
+              <>
+                <p className="text-ink/80">Self-drive needs a verified ID and driver’s licence. The check takes about a minute.</p>
+                <button type="button" onClick={() => setOpen('verify')} className="hop-press inline-flex min-h-11 items-center rounded-full border border-line bg-paper px-4 text-[14px] font-medium hover:border-ink/40">
+                  Verify now
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -124,8 +136,13 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
           <div className="font-serif text-[26px] leading-tight">Own a car? Earn from its idle days.</div>
           <p className="mt-1 text-[14px] text-chalk/65">List it next to partner fleets. You set the price and the days.</p>
         </div>
-        <SoonButton feature="Listing your car" label="List my car" icon={Plus} variant="accent" />
+        <button type="button" onClick={() => setOpen('list')} className="hop-press inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-signal px-5 text-[15px] font-semibold text-[#0E0F0C]">
+          <Plus className="h-4 w-4" aria-hidden="true" /> List my car
+        </button>
       </div>
+
+      <VerifyDialog open={open === 'verify'} onClose={() => setOpen(null)} />
+      <ListCarDialog open={open === 'list'} onClose={() => setOpen(null)} />
     </div>
   );
 }

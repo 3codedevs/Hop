@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { LucideIcon } from 'lucide-react';
-import { onToast, soon } from './store';
+import { onToast } from './store';
 
 /** One toast at a time, above the tab bar. */
 export function Toaster() {
@@ -29,38 +28,6 @@ export function Toaster() {
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-export function SoonTag({ tone = 'light' }: { tone?: 'light' | 'dark' | 'accent' }) {
-  const look = tone === 'dark' ? 'bg-white/15 text-chalk' : tone === 'accent' ? 'bg-black/12 text-[#0E0F0C]' : 'bg-signal/15 text-signal-deep';
-  return (
-    <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${look}`}>
-      SOON
-    </span>
-  );
-}
-
-type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'row';
-
-const VARIANTS: Record<Variant, string> = {
-  primary: 'h-13 justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-paper',
-  accent: 'h-13 justify-center rounded-full bg-signal px-6 text-[15px] font-semibold text-[#0E0F0C]',
-  secondary: 'min-h-11 justify-center rounded-full border border-line bg-surface px-4 text-[14px] font-medium',
-  ghost: 'min-h-11 rounded-full px-3 text-[14px] text-muted hover:text-ink',
-  row: 'min-h-14 w-full justify-between px-4 text-left text-[15px] hover:bg-ink/4',
-};
-
-/** A real button for a feature we haven't built: it says so instead of doing nothing. */
-export function SoonButton({ feature, label, icon: Icon, variant = 'secondary', className = '', children }: { feature: string; label?: string; icon?: LucideIcon; variant?: Variant; className?: string; children?: ReactNode }) {
-  return (
-    <button type="button" onClick={() => soon(feature)} className={`hop-press inline-flex items-center gap-2 ${VARIANTS[variant]} ${className}`}>
-      <span className="flex items-center gap-2">
-        {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
-        {children ?? label ?? feature}
-      </span>
-      <SoonTag tone={variant === 'primary' ? 'dark' : variant === 'accent' ? 'accent' : 'light'} />
-    </button>
   );
 }
 

@@ -1,8 +1,56 @@
 # Motion recipes
 
-One signature set-piece, and quiet motion everywhere else. All recipes use a single easing curve, `cubic-bezier(0.16, 1, 0.3, 1)`, and all of them respect `prefers-reduced-motion`.
+Motion has to fit the site. Check the page's **motion budget** in `site-types.md` before using any recipe here. Each recipe below is tagged with the lowest level it's allowed at. Never use a recipe above the page's budget.
+
+All recipes use a single easing curve, `cubic-bezier(0.16, 1, 0.3, 1)`, and all of them respect `prefers-reduced-motion`.
 
 React versions use framer-motion (`motion`). A plain-JavaScript version follows each one where it matters, for agents not using React.
+
+## Which recipes each budget allows
+
+| Recipe | Lowest level | Notes |
+|---|---|---|
+| 0a. Hover, focus and press feedback | 0 | Every level. 150–200ms colour, background or 1–2px shift |
+| 0b. Accordions, menus, dialogs opening | 0 | 150–250ms; height or opacity plus 8px translate |
+| 3. Block fade and rise | 1 | Once per block, never repeating on scroll back |
+| 2. Headline masked line rise | 2 | At level 1, use the plain block fade on headlines instead |
+| 1. Smooth scroll (Lenis) | 2 | Never on level 0–1 sites. It changes how scrolling feels, which surprises older users and stresses low-end phones |
+| 4. Paragraph word fill | 2 | Once per page |
+| 5. Sticky scroll-scrubbed set-piece | 2 | One per page |
+| 6. Dark chapter opening to full width | 2 | |
+| 7. Drawing a route or line | 1 if it plays once on entry, 2 if scroll-linked | |
+| 8. Scroll progress bar | 1 | A useful signal on long pages |
+| Intro loader, WebGL, custom cursor, page transitions, words splitting | 3 | Not covered here. Keep loaders under 2s and skippable |
+
+### Durations by level
+
+| Level | UI feedback | Entrances | Set-piece |
+|---|---|---|---|
+| 0 | 150–200ms | none | none |
+| 1 | 150–200ms | 400–600ms, 12–16px rise, stagger of 60ms at most | none |
+| 2 | 150–250ms | 600–1000ms, masked rises | Scroll-linked, 300–450vh |
+| 3 | 200–300ms | Up to 1200ms | Scroll-linked or timeline, with a skip option |
+
+### Level 0 and 1 in CSS only
+
+A level 1 site doesn't need a motion library. This covers it:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease-expo), transform .5s var(--ease-expo); }
+  .reveal.is-in { opacity: 1; transform: none; }
+}
+a, button { transition: color .15s, background-color .15s, border-color .15s; }
+```
+
+```js
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+}, { rootMargin: '0px 0px -10% 0px' });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+```
+
+Content without the `.reveal` class must never be hidden. Never hide the main heading, the phone number, prices or the primary button behind an entrance animation, even at level 2.
 
 ## Contents
 

@@ -11,6 +11,14 @@ Use two families at most. Three good pairings:
 | **Newsreader** (serif, optical sizes) + **Inter Tight** | Editorial, warm, trustworthy | Products with a story: transport, food, civic, finance |
 | **Source Serif 4** + **Inter** | Quieter editorial | Documentation-heavy products, publishing |
 | **Inter Tight** alone, light display weights (200–300) at very large sizes | Swiss, confident, minimal | Portfolios, design-led brands, dark cinematic pages |
+| **Atkinson Hyperlegible** alone, or with **Source Serif 4** headings | Clear, calm, accessible | Clinics, government, services for older users |
+| **Figtree** or **Nunito Sans** alone, optionally with **Merriweather** headings | Friendly, warm, legible | Schools, nurseries, churches, local services |
+| **Source Sans 3** with **Source Serif 4** | Institutional, trustworthy | Universities, banks, NGOs |
+| **EB Garamond** or **Libre Caslon** headings with **Inter** | Classic authority | Law and accounting firms, heritage brands |
+| A characterful display face (**Fraunces**, **Bricolage Grotesque**) with **Inter** | Personality, appetite | Restaurants, cafés, consumer brands |
+| A bold or wide display face (**Archivo** wide, **Anton**) with a quiet sans | Loud, energetic | Level 3 only: music, events, fashion drops, gaming |
+
+Match the pairing to the site profile in `site-types.md`. Legibility beats character for any audience that is older, stressed, or reading on a small screen.
 
 Fonts that have become template signatures when used together: **Syne** (extended display), **Instrument Serif** italic as a one-word accent, **JetBrains Mono / Space Mono** uppercase labels, **Plus Jakarta Sans**, **Space Grotesk** with everything. Any one of them can be fine with a reason. Reaching for the combination by default reads as AI-made.
 

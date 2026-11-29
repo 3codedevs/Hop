@@ -2,6 +2,22 @@
 
 Use this as a review checklist, and as the answer when someone asks "does this look AI-made?". Each item is something people recognise from template and AI-generated sites. One on its own is fine with a reason; three or more together read as "generated".
 
+## Fit: the most expensive tell
+
+The worst AI tell isn't a font. It's a design that ignores who the site is for. Check these first.
+
+| Tell | Instead |
+|---|---|
+| A startup-style scroll story on a school, clinic, church or government site | Motion budget 0–1 for those profiles (see `site-types.md`) |
+| Smooth scrolling (Lenis) on a site for older users or low-end phones | Native scrolling |
+| The phone number, fees or opening hours hidden below a big hero | Put the visitor's main task in the first screen |
+| The same dark "cinematic" style for a law firm, a bakery and a nursery | Colour and type from the profile and the subject's own world |
+| Desktop-first layouts for an audience that is mostly on phones | Design the phone layout first; tap-to-call and tap-to-WhatsApp where that's how people get in touch |
+| Lorem-style placeholder sections ("Our Mission", "Our Vision", "Our Values") with no real content | Ask for the real content, or leave the section out |
+| Fake-looking real values: `+234 000 000 0000`, `example.com` emails, invented prices, "Ask on WhatsApp" in place of every fee | Ask for the real values first; if missing, a visible `[Your phone number]` placeholder listed in the reply |
+| A site with no photos at all, for a business whose place and people are the main selling point (school, restaurant, clinic, hotel) | Ask for 5–10 real photos, or visibly marked photo placeholders that say what to shoot |
+| A giant faded brand name filling the footer, on every site | An information footer: contact, address, hours. Keep the wordmark for level 2–3 brand sites |
+
 ## Type
 
 | Tell | Instead |

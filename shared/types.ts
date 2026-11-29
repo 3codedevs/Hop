@@ -25,6 +25,9 @@ export interface Leg {
   color?: string;
   from: string;
   to: string;
+  /** Place ids, when the leg starts or ends at a known stop. */
+  fromId?: string;
+  toId?: string;
   minutes: number;
   cost: Money | null;
   instruction: string;
@@ -99,14 +102,43 @@ export interface Corridor {
   ways: { toward: string; toId: string; fromId: string; level: TrafficLevel; minutes: number }[];
 }
 
+/** Where traffic comes from: Hop's own model, or a live provider. */
+export type TrafficSource = 'simulated' | 'google';
+
 export interface PlanResponse {
   from: Place;
   to: Place;
   departAt: string;
   prefer: Prefer;
   distanceKm: number;
-  traffic: { level: TrafficLevel; label: string; source: 'simulated' | 'google' };
+  traffic: {
+    level: TrafficLevel;
+    label: string;
+    source: TrafficSource;
+    /** Extra minutes by car because of traffic, when a live provider measured it. */
+    delayMinutes?: number;
+  };
   headline: string;
   reason: string;
   options: TripOption[];
+}
+
+export interface RerouteResponse {
+  /** Clock time at the place where you can change route. */
+  at: string;
+  from: Place;
+  to: Place;
+  jam: { lngLat: LngLat; near: string };
+  /** Extra minutes the jam adds to a road trip through it. */
+  delayMinutes: number;
+  best: TripOption;
+  others: TripOption[];
+  /** Minutes from here the way you're going, on a normal day without the jam. */
+  usualMinutes: number | null;
+}
+
+export interface LeaveResponse {
+  /** The leave time you asked about. */
+  asked: string;
+  slots: { t: string; minutes: number; arriveAt: string; title: string }[];
 }

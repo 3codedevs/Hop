@@ -1,8 +1,14 @@
-import type { ReactNode } from 'react';
-import { Bell, Briefcase, CarFront, ChevronRight, CreditCard, House, Info, Languages, LayoutDashboard, Monitor, Moon, Plus, RotateCcw, ShieldCheck, Sun, Wallet } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Bell, CarFront, Check, ChevronRight, CreditCard, Info, Languages, LayoutDashboard, Monitor, Moon, Plus, RotateCcw, ShieldCheck, Sun, Wallet } from 'lucide-react';
 import { Link } from '../../components/Link';
-import { recentStore, roleStore, themeStore, toast, useRole, useThemePref, type ThemePref } from '../store';
-import { SoonButton } from '../ui';
+import { usePlaces } from '../api';
+import { CardsDialog, LanguageDialog, ListCarDialog, NotificationsDialog, PayoutDialog, VerifyDialog } from '../features/AccountDialogs';
+import { SavedPlaceRows } from '../features/SavedPlaces';
+import { naira } from '../format';
+import { LANGS } from '../i18n';
+import { resetDemo, roleStore, themeStore, toast, useBookings, useCards, useLang, useListings, useNotify, usePayout, useRole, useThemePref, useVerification, type ThemePref } from '../store';
+
+type Open = 'verify' | 'list' | 'payout' | 'cards' | 'notify' | 'lang' | null;
 
 const THEMES: { id: ThemePref; label: string; icon: typeof Sun }[] = [
   { id: 'system', label: 'Auto', icon: Monitor },
@@ -10,16 +16,23 @@ const THEMES: { id: ThemePref; label: string; icon: typeof Sun }[] = [
   { id: 'dark', label: 'Dark', icon: Moon },
 ];
 
-const ADMIN_STATS = [
-  { label: 'Bookings this week', value: '24' },
-  { label: 'Revenue this week', value: '₦1.2m' },
-  { label: 'Waiting for review', value: '3' },
-  { label: 'Traffic reports today', value: '18' },
-];
-
 export function AccountScreen() {
   const admin = useRole() === 'admin';
   const theme = useThemePref();
+  const { data: places = [] } = usePlaces();
+  const verify = useVerification();
+  const listings = useListings();
+  const payout = usePayout();
+  const cards = useCards();
+  const notify = useNotify();
+  const lang = useLang();
+  const bookings = useBookings();
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
+  const liveCars = listings.filter((l) => l.status === 'Live');
+  // Demo earnings: each live car's price for the days booked so far this month (about 70%)
+  const earned = liveCars.reduce((sum, l) => sum + l.pricePerDay * Math.round(l.days.length * 2 * 0.7) * 0.85, 0);
+  const alerts = Object.values(notify).filter(Boolean).length;
 
   return (
     <div className="shell max-w-3xl py-7 lg:py-10">
@@ -34,19 +47,28 @@ export function AccountScreen() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 text-muted" aria-hidden="true" />
+            <ShieldCheck className={`mt-0.5 h-5 w-5 ${verify.status === 'verified' ? 'text-go' : 'text-muted'}`} aria-hidden="true" />
             <div>
               <div className="text-[15px] font-semibold">ID and driver’s licence</div>
-              <div className="text-[14px] text-muted">Not verified. You need this to drive a rented car or to list your own.</div>
+              <div className="text-[14px] text-muted">
+                {verify.status === 'verified' ? `Verified · ${verify.idType} ending ${verify.last4}` : 'Not verified. You need this to drive a rented car or to list your own.'}
+              </div>
             </div>
           </div>
-          <SoonButton feature="Instant ID and licence checks" label="Verify" />
+          {verify.status === 'verified' ? (
+            <button type="button" onClick={() => setOpen('verify')} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-go/12 px-4 text-[14px] font-medium text-go">
+              <Check className="h-4 w-4" /> Verified
+            </button>
+          ) : (
+            <button type="button" onClick={() => setOpen('verify')} className="hop-press inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-[14px] font-medium hover:border-ink/40">
+              Verify
+            </button>
+          )}
         </div>
       </Card>
 
       <Section title="Saved places">
-        <SoonButton feature="Saved places" variant="row" icon={House}>Home <span className="text-muted">· Add your home</span></SoonButton>
-        <SoonButton feature="Saved places" variant="row" icon={Briefcase}>Work <span className="text-muted">· Add your work</span></SoonButton>
+        <SavedPlaceRows places={places} />
       </Section>
 
       {/* Any account can list a car: owners are commuters whose car sits idle */}
@@ -61,15 +83,32 @@ export function AccountScreen() {
                 <div className="text-[14px] text-muted">Taking the BRT to work? List your car for the days you don’t need it. You set the price.</div>
               </div>
             </div>
-            <SoonButton feature="Listing your car" label="List my car" icon={Plus} variant="accent" />
+            <button type="button" onClick={() => setOpen('list')} className="hop-press inline-flex h-12 items-center gap-2 rounded-full bg-signal px-5 text-[15px] font-semibold text-[#0E0F0C]">
+              <Plus className="h-4 w-4" aria-hidden="true" /> List my car
+            </button>
           </div>
+          {listings.length > 0 && (
+            <ul className="mt-4 divide-y divide-line border-t border-line">
+              {listings.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-3 py-3 text-[15px]">
+                  <span>
+                    {l.name} <span className="num text-muted">{l.year}</span>
+                    <span className="block text-[13px] text-muted"><span className="num">{naira(l.pricePerDay)}</span> a day · {l.days.join(', ')}</span>
+                  </span>
+                  <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${l.status === 'Live' ? 'bg-go/12 text-go' : l.status === 'Declined' ? 'bg-signal/12 text-signal-deep' : 'bg-ink/6 text-muted'}`}>{l.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
-            <Stat label="Earned this month" value="₦0" />
-            <Stat label="Cars listed" value="0" />
+            <Stat label="Earned this month" value={naira(earned)} />
+            <Stat label="Cars live" value={String(liveCars.length)} />
           </div>
         </div>
         <div className="mt-2 overflow-hidden rounded-[20px] bg-surface ring-1 ring-line">
-          <SoonButton feature="Payouts" variant="row" icon={Wallet}>Payout bank account</SoonButton>
+          <Row icon={Wallet} onClick={() => setOpen('payout')}>
+            Payout bank account <span className="text-muted">· {payout ? `${payout.bank} ····${payout.account.slice(-4)}` : 'Not set'}</span>
+          </Row>
         </div>
       </section>
 
@@ -91,14 +130,14 @@ export function AccountScreen() {
       </section>
 
       <Section title="Settings">
-        <SoonButton feature="Saved cards" variant="row" icon={CreditCard}>
+        <Row icon={CreditCard} onClick={() => setOpen('cards')}>
           <span>
-            <span className="block">Cards for car rentals</span>
+            <span className="block">Cards for car rentals <span className="text-muted">· {cards.length ? `${cards.length} saved` : 'None yet'}</span></span>
             <span className="block text-[13px] text-muted">Pay rental fees and refundable deposits. Bus and danfo fares stay cash or Cowry.</span>
           </span>
-        </SoonButton>
-        <SoonButton feature="Trip alerts" variant="row" icon={Bell}>Notifications</SoonButton>
-        <SoonButton feature="Pidgin, Yoruba, Igbo and Hausa" variant="row" icon={Languages}>Language <span className="text-muted">· English</span></SoonButton>
+        </Row>
+        <Row icon={Bell} onClick={() => setOpen('notify')}>Notifications <span className="text-muted">· {alerts ? `${alerts} on` : 'Off'}</span></Row>
+        <Row icon={Languages} onClick={() => setOpen('lang')}>Language <span className="text-muted">· {LANGS[lang].name}</span></Row>
         <Link to="/" className="flex min-h-14 w-full items-center justify-between rounded-2xl px-4 text-[15px] hover:bg-ink/4">
           <span className="flex items-center gap-2"><Info className="h-4 w-4" aria-hidden="true" /> About Hop</span>
           <ChevronRight className="h-4 w-4 text-muted" />
@@ -106,8 +145,7 @@ export function AccountScreen() {
         <button
           type="button"
           onClick={() => {
-            recentStore.set([]);
-            roleStore.set('commuter');
+            resetDemo();
             toast('Demo data reset.');
           }}
           className="flex min-h-14 w-full items-center gap-2 rounded-2xl px-4 text-left text-[15px] text-signal-deep hover:bg-ink/4"
@@ -136,14 +174,37 @@ export function AccountScreen() {
         {admin && (
           <>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {ADMIN_STATS.map((s) => <Stat key={s.label} label={s.label} value={s.value} />)}
+              <Stat label="Bookings" value={String(bookings.filter((x) => x.status === 'confirmed').length)} />
+              <Stat label="Cars to review" value={String(listings.filter((l) => l.status === 'In review').length)} />
+              <Stat label="Cars live" value={String(liveCars.length)} />
+              <Stat label="Your ID" value={verify.status === 'verified' ? 'Verified' : 'Not yet'} />
             </div>
-            <p className="mt-2 px-1 text-[12px] text-muted">Demo figures.</p>
-            <SoonButton feature="The admin dashboard" label="Open the admin dashboard" icon={LayoutDashboard} variant="primary" className="mt-3 w-full" />
+            <Link to="/app/admin" className="hop-press mt-3 inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-semibold text-paper">
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Open the admin dashboard
+            </Link>
           </>
         )}
       </section>
+
+      <VerifyDialog open={open === 'verify'} onClose={close} />
+      <ListCarDialog open={open === 'list'} onClose={close} />
+      <PayoutDialog open={open === 'payout'} onClose={close} />
+      <CardsDialog open={open === 'cards'} onClose={close} />
+      <NotificationsDialog open={open === 'notify'} onClose={close} />
+      <LanguageDialog open={open === 'lang'} onClose={close} />
     </div>
+  );
+}
+
+function Row({ icon: Icon, onClick, children }: { icon: typeof Bell; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2 text-left text-[15px] hover:bg-ink/4">
+      <span className="flex items-center gap-2">
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {children}
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
+    </button>
   );
 }
 
