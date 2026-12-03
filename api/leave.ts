@@ -24,7 +24,7 @@ export function GET(request: Request) {
   const start = Math.max(0, Math.floor(at / STEP) * STEP - 90);
   const slots: LeaveResponse['slots'] = [];
   for (let m = start; m <= Math.min(1439, start + 240); m += STEP) {
-    const best = plan({ from, to, minuteOfDay: m, prefer }).options[0];
+    const best = plan({ from, to, minuteOfDay: m, prefer, brt: q.get('brt') !== '0' }).options[0];
     slots.push({ t: clock(m), minutes: best.minutes, arriveAt: best.arriveAt, title: best.title });
   }
   return json({ asked: clock(at), slots } satisfies LeaveResponse, 200, { 'cache-control': 'public, s-maxage=600' });

@@ -5,14 +5,14 @@ import type { Leg, LngLat, Place, RerouteResponse } from '../../../shared/types'
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
 import { EASE, MODE_META } from '../../lib/ui';
-import { usePlaces, usePlan } from '../api';
+import { brtParam, usePlaces, usePlan } from '../api';
 import { duration } from '../format';
 import { nearestPlace } from '../geo';
 import { HopMap, type MapPoint } from '../HopMap';
 import { buildTrack, jamCost, kmAt, legAt, minutesAt, placeJam, positionAt, remaining, splice, travelled, type Delay } from '../liveTrip';
 import { MapLayout } from '../MapLayout';
 import { isPrefer, planPath } from '../paths';
-import { logTrip, toast } from '../store';
+import { logTrip, toast, useCowry } from '../store';
 
 /** Trip minutes per real second at each speed. 60× means one minute of trip a second. */
 const SPEEDS = [30, 60, 120] as const;
@@ -59,6 +59,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
   const query = useMemo(() => (from && to && t ? { from, to, t, prefer } : null), [from, to, t, prefer]);
   const { data: plan, error } = usePlan(query);
   const { data: places = [] } = usePlaces();
+  const cowry = useCowry();
   const option = plan?.options.find((o) => o.id === optId) ?? plan?.options[0];
 
   // The plan's legs until a reroute replaces them
@@ -131,7 +132,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
     const at = clock(depart + minutesAt(track, spot.stopKm));
     const qs = new URLSearchParams({ from: spot.stop.id, to: plan.to.id, t: at, jam: `${lngLat[0].toFixed(5)},${lngLat[1].toFixed(5)}`, mode: stopLeg.mode });
     try {
-      const res = await fetch(`/api/reroute?${qs}`);
+      const res = await fetch(`/api/reroute?${qs}${brtParam(cowry)}`);
       if (!res.ok) throw new Error();
       const r = (await res.json()) as RerouteResponse;
       const cost = jamCost(jamLeg.mode, r.delayMinutes);
@@ -308,6 +309,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
                   <div className="min-w-0">
                     <div className="font-serif text-[22px] leading-tight">{leg.instruction}</div>
                     {leg.detail && <div className="mt-1 text-[13px] leading-snug text-[#EDEBE6]/65">{leg.detail}</div>}
+                    {leg.ownLane && <div className="mt-2 inline-flex rounded-full bg-[#FF5A1F]/20 px-2 py-0.5 text-[12px] font-medium text-[#FF8A5B]">BRT-only lane · no danfos or cars</div>}
                   </div>
                 </div>
                 {nextLeg && (

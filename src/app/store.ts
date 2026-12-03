@@ -198,6 +198,10 @@ export interface NotifyPrefs {
 export const notifyStore = createStore<NotifyPrefs>('hop.notify', { jams: true, leave: false, bookings: true });
 export const useNotify = () => useStore(notifyStore);
 
+/** Lagos BRT buses only take the Cowry card. Without one, Hop leaves BRT out. */
+export const cowryStore = createStore<boolean>('hop.cowry', true);
+export const useCowry = () => useStore(cowryStore);
+
 export type Lang = 'en' | 'pcm' | 'yo' | 'ig' | 'ha';
 export const langStore = createStore<Lang>('hop.lang', 'en');
 export const useLang = () => useStore(langStore);

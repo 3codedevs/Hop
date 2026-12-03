@@ -213,7 +213,7 @@ function edgesToLegs(edges: Edge[], t: Traffic): Leg[] {
       detail = `About ${distance.toFixed(1)} km`;
     }
 
-    legs.push({ mode, color: line && line.mode !== 'danfo' ? line.color : undefined, from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: Math.round(minutes), cost: legFare(mode, distance, t), instruction, detail, path });
+    legs.push({ mode, color: line && line.mode !== 'danfo' ? line.color : undefined, from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: Math.round(minutes), cost: legFare(mode, distance, t), ownLane: line?.mode === 'brt' || undefined, instruction, detail, path });
     i = j + 1;
   }
   return legs;
@@ -257,7 +257,7 @@ function primaryMode(legs: Leg[]): TravelMode {
   return 'walk';
 }
 
-function transitOptions(from: Place, to: Place, t: Traffic, depart: number): TripOption[] {
+function transitOptions(from: Place, to: Place, t: Traffic, depart: number, brt: boolean): TripOption[] {
   const runs: ((l: Line) => boolean)[] = [
     (l) => l.mode !== 'rail',
     (l) => l.mode !== 'brt',
@@ -267,7 +267,8 @@ function transitOptions(from: Place, to: Place, t: Traffic, depart: number): Tri
   const byMode = new Map<TravelMode, TripOption>();
   const seen = new Set<string>();
   for (const allow of runs) {
-    const edges = searchTransit(from, to, t, allow);
+    // No Cowry card: BRT buses don't take cash, so leave them out
+    const edges = searchTransit(from, to, t, (l) => (brt || l.mode !== 'brt') && allow(l));
     if (!edges) continue;
     const legs = edgesToLegs(edges, t);
     const mode = primaryMode(legs);
@@ -395,10 +396,12 @@ export interface PlanInput {
   to: string;
   minuteOfDay: number;
   prefer: Prefer;
+  /** False when you have no Cowry card, so BRT is left out. */
+  brt?: boolean;
 }
 
 export function plan(
-  { from: fromId, to: toId, minuteOfDay, prefer }: PlanInput,
+  { from: fromId, to: toId, minuteOfDay, prefer, brt = true }: PlanInput,
   traffic: Traffic = simulatedTraffic(minuteOfDay),
   live: { source: TrafficSource; delayMinutes?: number } = { source: 'simulated' },
 ): PlanResponse {
@@ -406,7 +409,7 @@ export function plan(
   const to = PLACE_BY_ID.get(toId);
   if (!from || !to) throw new Error('Unknown place');
 
-  const options = [...transitOptions(from, to, traffic, minuteOfDay), ...roadOptions(from, to, traffic, minuteOfDay)];
+  const options = [...transitOptions(from, to, traffic, minuteOfDay, brt), ...roadOptions(from, to, traffic, minuteOfDay)];
   for (const o of options) o.note = noteFor(o, traffic);
 
   // Self-drive is shown for comparison but never wins a single trip: renting pays off over a day of stops.

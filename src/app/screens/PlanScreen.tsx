@@ -12,7 +12,7 @@ import { MapLayout } from '../MapLayout';
 import { PREFS, homePath, isPrefer, planPath, tripPath } from '../paths';
 import { LeaveTimeDialog } from '../features/LeaveTimeDialog';
 import { ReportDialog } from '../features/ReportDialog';
-import { isRouteSaved, rememberTrip, toast, toggleRoute, useSavedRoutes } from '../store';
+import { cowryStore, isRouteSaved, rememberTrip, toast, toggleRoute, useCowry, useSavedRoutes } from '../store';
 
 const TRAFFIC_TONE: Record<TrafficLevel, string> = {
   clear: 'bg-go/15 text-go',
@@ -101,6 +101,7 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
 
 function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
   const reduce = useReducedMotion();
+  const cowry = useCowry();
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [pick, ...rest] = plan.options;
   const saving = savingVsRide(pick, plan);
@@ -146,6 +147,23 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
           </button>
         ))}
       </div>
+
+      <label className="mt-3 flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
+        <span>
+          <span className="block text-[14px] font-medium">I have a Cowry card</span>
+          <span className="block text-[12.5px] text-muted">{cowry ? 'BRT buses only take Cowry, not cash.' : 'BRT is left out, since it doesn’t take cash.'}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={cowry}
+          onChange={(e) => {
+            cowryStore.set(e.target.checked);
+            toast(e.target.checked ? 'BRT is back in your options.' : 'No Cowry card: BRT left out.');
+          }}
+          className="h-5 w-5 shrink-0 accent-[var(--color-signal)]"
+        />
+      </label>
 
       <h2 className="mt-5 text-[15px] font-semibold">Other ways</h2>
       <ol className="mt-2 space-y-2">
@@ -322,6 +340,11 @@ function LegRow({ leg }: { leg: Leg }) {
       </span>
       <div className="py-4">
         <div className="text-[15px] font-medium">{leg.instruction}</div>
+        {leg.ownLane && (
+          <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-signal/12 px-2 py-0.5 text-[12px] font-medium text-signal-deep">
+            BRT-only lane · danfos and cars can’t use it
+          </span>
+        )}
         {leg.detail && <div className="mt-0.5 text-[13px] leading-snug text-muted">{leg.detail}</div>}
       </div>
       <div className="py-4 text-right">

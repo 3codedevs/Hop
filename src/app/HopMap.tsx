@@ -23,7 +23,7 @@ const TRAFFIC_LABEL: Record<TrafficLevel, string> = { clear: 'Clear', moderate: 
 
 const LAYER_GROUPS: Record<LayerKey, string[]> = {
   traffic: ['traffic'],
-  brt: ['net-brt-casing', 'net-brt'],
+  brt: ['net-brt-casing', 'net-brt', 'net-brt-lane', 'net-brt-label'],
   rail: ['net-rail', 'net-rail-ties'],
   danfo: ['net-danfo'],
   stations: ['stations', 'station-labels'],
@@ -210,6 +210,19 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
           m.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: round, paint: { 'line-color': T.casing, 'line-width': z(9, 15) } });
           m.addLayer({ id: 'route-walk', type: 'line', source: 'route', filter: ['==', ['get', 'mode'], 'walk'], layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': z(3, 5), 'line-dasharray': [0.2, 1.8] } });
           m.addLayer({ id: 'route-line', type: 'line', source: 'route', filter: ['!=', ['get', 'mode'], 'walk'], layout: round, paint: { 'line-color': ['get', 'color'], 'line-width': z(5, 9) } });
+          // The BRT-only lane: a dashed white centre line and "BRT ONLY" along it
+          const lane = { 'line-color': '#FFFFFF', 'line-width': z(1, 2), 'line-dasharray': [2, 2] };
+          const laneText = (filter: unknown) => ({
+            type: 'symbol' as const,
+            filter: filter as never,
+            minzoom: 11,
+            layout: { 'symbol-placement': 'line' as const, 'symbol-spacing': 160, 'text-field': 'BRT ONLY', 'text-font': ['Noto Sans Bold'], 'text-size': 10.5, 'text-letter-spacing': 0.08, 'text-keep-upright': true, 'text-allow-overlap': true },
+            paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#C93C0A', 'text-halo-width': 2.2 },
+          });
+          m.addLayer({ id: 'route-lane', type: 'line', source: 'route', filter: ['==', ['get', 'ownLane'], true], paint: lane });
+          m.addLayer({ id: 'route-lane-label', source: 'route', ...laneText(['==', ['get', 'ownLane'], true]) });
+          m.addLayer({ id: 'net-brt-lane', type: 'line', source: 'net', filter: ['==', ['get', 'mode'], 'brt'], paint: lane });
+          m.addLayer({ id: 'net-brt-label', source: 'net', ...laneText(['==', ['get', 'mode'], 'brt']) });
           m.addLayer({ id: 'trail', type: 'line', source: 'trail', layout: round, paint: { 'line-color': dark ? '#55534D' : '#B9B6AD', 'line-width': z(5.5, 9.5) } });
           m.addLayer({ id: 'proposal', type: 'line', source: 'proposal', layout: round, paint: { 'line-color': '#FF5A1F', 'line-width': z(4, 7), 'line-dasharray': [1.2, 1.2] } });
           m.addLayer({ id: 'changes', type: 'circle', source: 'changes', paint: { 'circle-radius': z(4.5, 7), 'circle-color': T.stationFill, 'circle-stroke-color': T.label, 'circle-stroke-width': 2.5 } });
@@ -234,6 +247,7 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
           });
 
           mapRef.current = m;
+          if (import.meta.env.DEV) (window as unknown as { hopMap?: MapLibreMap }).hopMap = m; // for browser tests
           setReady(true);
         });
       })
@@ -279,11 +293,12 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
     if (!ready || !map || !ml) return;
     const T = tone(dark);
     // The route draws itself from start to finish
-    drawLines(map.getSource('route') as GeoJSONSource, legs.map((l) => lineFeature(l.path, { mode: l.mode, color: l.color ?? T.legLine(l.mode) })), framesRef.current, 'route');
+    drawLines(map.getSource('route') as GeoJSONSource, legs.map((l) => lineFeature(l.path, { mode: l.mode, ownLane: !!l.ownLane, color: l.color ?? T.legLine(l.mode) })), framesRef.current, 'route');
     (map.getSource('changes') as GeoJSONSource).setData(fc(legs.slice(0, -1).map((l) => pointFeature(l.path[l.path.length - 1], {}))));
     const fade = legs.length > 0;
     map.setPaintProperty('traffic', 'line-opacity', fade ? 0.22 : 0.75);
-    for (const id of ['net-danfo', 'net-brt', 'net-rail', 'net-brt-casing', 'net-rail-ties']) map.setPaintProperty(id, 'line-opacity', fade ? 0.15 : 1);
+    for (const id of ['net-danfo', 'net-brt', 'net-rail', 'net-brt-casing', 'net-rail-ties', 'net-brt-lane']) map.setPaintProperty(id, 'line-opacity', fade ? 0.15 : 1);
+    map.setPaintProperty('net-brt-label', 'text-opacity', fade ? 0 : 1);
     map.setPaintProperty('stations', 'circle-opacity', fade ? 0.35 : 1);
     map.setPaintProperty('stations', 'circle-stroke-opacity', fade ? 0.35 : 1);
 
@@ -394,7 +409,7 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
           )}
           {view === 'transit' && (
             <div className="pointer-events-none mt-2 flex items-center gap-3 rounded-full border border-line bg-surface/95 px-3 py-1.5 text-[11.5px] text-ink shadow-sm">
-              <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#FF5A1F]" />BRT</span>
+              <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#FF5A1F]" />BRT-only lane</span>
               <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#D7263D]" />Red Line</span>
               <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#2563EB]" />Blue Line</span>
             </div>

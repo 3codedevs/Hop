@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const prefer = p && PREFS.includes(p) ? p : 'best';
 
   const { traffic, source, delayMinutes } = await trafficForTrip(a, b, minuteOfDay, nowMinute);
-  return json(plan({ from, to, minuteOfDay, prefer }, traffic, { source, delayMinutes }), 200, {
+  return json(plan({ from, to, minuteOfDay, prefer, brt: q.get('brt') !== '0' }, traffic, { source, delayMinutes }), 200, {
     'cache-control': source === 'simulated' ? 'public, s-maxage=60' : 'public, s-maxage=120',
   });
 }

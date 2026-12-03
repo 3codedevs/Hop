@@ -118,7 +118,7 @@ export function LagosMapSection() {
         {/* Live feed */}
         <div className="mt-12 grid gap-6 lg:grid-cols-12">
           <h3 className="font-serif text-[26px] leading-tight font-normal lg:col-span-4">
-            From commuters, <span className="italic text-chalk/55">just now</span>
+            From commuters, <span className="italic text-chalk/55">sample reports</span>
           </h3>
           <ul className="divide-y divide-white/10 border-y border-white/10 lg:col-span-8" aria-live="polite">
             <AnimatePresence initial={false}>

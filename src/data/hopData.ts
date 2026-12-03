@@ -116,7 +116,7 @@ export const ROUTE_SCENARIOS: RouteScenario[] = [
     query: 'Ikeja to Marina now, fastest',
     origin: 'Ikeja Along',
     destination: 'CMS / Marina',
-    departure: 'Now (Live traffic)',
+    departure: 'Now',
     topPick: {
       mode: 'brt',
       title: 'BRT Express from Ikeja Along to CMS',
@@ -299,7 +299,7 @@ export const WHY_HOP = [
     num: '01',
     label: 'Time of day',
     title: '7am advice is not 2pm advice.',
-    body: 'Live Google Maps traffic, weighted by years of Lagos rush-hour patterns, so you are never routed into a jam everyone saw coming.',
+    body: 'An hour-by-hour model of Lagos rush hour, so you are not routed into a jam everyone saw coming. Live road traffic plugs in when a provider covers Lagos; until then the demo says plainly that traffic is simulated.',
   },
   {
     num: '02',
@@ -317,7 +317,7 @@ export const WHY_HOP = [
     num: '04',
     label: 'Live reports',
     title: 'One tap flags a ghost bus.',
-    body: 'Commuters report delays, closures and buses that never came. Routes update for everyone on that corridor.',
+    body: 'Commuters report delays, closures and buses that never came, so routes on that corridor can warn the next person.',
   },
   {
     num: '05',
@@ -338,11 +338,11 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How does self-drive verification work?',
-    a: 'Renters upload a valid ID and driver’s licence before approval, pay a refundable deposit through Paystack, and both sides log pickup and return photos.',
+    a: 'Renters upload a valid ID and driver’s licence before approval, pay a refundable deposit, and both sides log pickup and return photos. In the demo the ID check and payment are simulated; the real app would use a licensed ID provider and Paystack.',
   },
   {
     q: 'Can I list my own car?',
-    a: 'Yes. Individual owners list next to verified partner fleets, so there are cars available from day one and owners earn from idle time.',
+    a: 'Yes. Owners list their car, Hop staff approve it, and owners earn from the days it would otherwise sit idle.',
   },
 ];
 

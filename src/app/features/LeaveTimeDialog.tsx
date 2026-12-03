@@ -1,6 +1,7 @@
 import type { LeaveResponse, Prefer } from '../../../shared/types';
 import { navigate } from '../../lib/router';
-import { useApi } from '../api';
+import { brtParam, useApi } from '../api';
+import { useCowry } from '../store';
 import { Dialog, PrimaryButton } from '../Dialog';
 import { duration } from '../format';
 import { planPath } from '../paths';
@@ -13,7 +14,8 @@ interface Props {
 
 /** Door-to-door time for each leave time around yours, with the quickest one picked out. */
 export function LeaveTimeDialog({ open, onClose, trip }: Props) {
-  const url = open ? `/api/leave?${new URLSearchParams(trip)}` : null;
+  const cowry = useCowry();
+  const url = open ? `/api/leave?${new URLSearchParams(trip)}${brtParam(cowry)}` : null;
   const { data, error, loading } = useApi<LeaveResponse>(url);
   const asked = data?.slots.find((s) => s.t === data.asked) ?? data?.slots.find((s) => s.t >= trip.t);
   const best = data?.slots.reduce((a, b) => (b.minutes < a.minutes ? b : a));

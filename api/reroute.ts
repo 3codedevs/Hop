@@ -27,5 +27,5 @@ export async function GET(request: Request) {
   const mode = m && MODES.includes(m) ? m : 'ride';
 
   const { traffic } = await trafficForTrip(a, b, minuteOfDay, nowMinute);
-  return json(reroute({ from: a, to: b, minuteOfDay, jam: jam as LngLat, mode }, traffic), 200, { 'cache-control': 'no-store' });
+  return json(reroute({ from: a, to: b, minuteOfDay, jam: jam as LngLat, mode, brt: q.get('brt') !== '0' }, traffic), 200, { 'cache-control': 'no-store' });
 }

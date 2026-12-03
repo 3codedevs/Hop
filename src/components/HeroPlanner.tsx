@@ -66,7 +66,7 @@ export function HeroPlanner({ onJumpToFleet }: HeroPlannerProps) {
               <RevealWords text="Every way across Lagos, *ranked for the hour you leave.*" delay={0.1} />
             </h1>
             <motion.p {...enter(0.5)} className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
-              BRT, danfo, ride-hailing or a self-drive car. Hop weighs cost, time and live traffic, then tells you which
+              BRT, danfo, ride-hailing or a self-drive car. Hop weighs cost, time and the traffic at that hour, then tells you which
               one wins and why.
             </motion.p>
 

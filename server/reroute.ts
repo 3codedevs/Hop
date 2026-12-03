@@ -122,11 +122,13 @@ export interface RerouteInput {
   jam: LngLat;
   /** The way you're travelling now, so a similar way wins a near tie. */
   mode: TravelMode;
+  /** False when you have no Cowry card. */
+  brt?: boolean;
 }
 
-export function reroute({ from, to, minuteOfDay, jam, mode }: RerouteInput, traffic: Traffic): RerouteResponse {
+export function reroute({ from, to, minuteOfDay, jam, mode, brt = true }: RerouteInput, traffic: Traffic): RerouteResponse {
   const t = withJam(traffic, jam);
-  const p = plan({ from: from.id, to: to.id, minuteOfDay, prefer: 'fastest' }, t);
+  const p = plan({ from: from.id, to: to.id, minuteOfDay, prefer: 'fastest', brt }, t);
   const byCar = mode === 'ride' || mode === 'rental';
 
   const candidates = p.options.filter((o) => o.mode !== 'rental' || mode === 'rental');
@@ -138,7 +140,7 @@ export function reroute({ from, to, minuteOfDay, jam, mode }: RerouteInput, traf
   const weight = (o: TripOption) => o.minutes - (o.mode === mode ? 3 : 0);
   candidates.sort((a, b) => weight(a) - weight(b));
   const [best, ...others] = candidates;
-  const usual = plan({ from: from.id, to: to.id, minuteOfDay, prefer: 'fastest' }, traffic).options.find((o) => o.mode === mode);
+  const usual = plan({ from: from.id, to: to.id, minuteOfDay, prefer: 'fastest', brt }, traffic).options.find((o) => o.mode === mode);
 
   return {
     at: clock(minuteOfDay),

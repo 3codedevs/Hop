@@ -90,7 +90,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
               type="button"
               onClick={() => submit()}
               disabled={!canGo}
-              className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-signal text-[16px] font-semibold text-[#0E0F0C] transition-opacity disabled:opacity-40"
+              className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-signal text-[16px] font-semibold text-[#0E0F0C] transition-colors disabled:bg-ink/10 disabled:text-muted"
             >
               {s.findBest}
               <ArrowRight className="h-4 w-4" />

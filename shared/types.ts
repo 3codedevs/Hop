@@ -30,6 +30,8 @@ export interface Leg {
   toId?: string;
   minutes: number;
   cost: Money | null;
+  /** BRT legs on the bus-only lane, which danfos and cars aren't allowed to use. */
+  ownLane?: boolean;
   instruction: string;
   detail?: string;
   path: LngLat[];

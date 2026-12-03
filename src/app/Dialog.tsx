@@ -115,7 +115,7 @@ export function PrimaryButton({ children, onClick, disabled, type = 'button', to
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`hop-press inline-flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:opacity-40 ${tone === 'accent' ? 'bg-signal text-[#0E0F0C]' : 'bg-ink text-paper'}`}
+      className={`hop-press inline-flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:bg-ink/10 disabled:text-muted ${tone === 'accent' ? 'bg-signal text-[#0E0F0C]' : 'bg-ink text-paper'}`}
     >
       {children}
     </button>

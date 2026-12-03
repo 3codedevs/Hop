@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CarsResponse, Place, PlanResponse, Prefer } from '../../shared/types';
+import { useCowry } from './store';
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -48,5 +49,10 @@ export interface TripQuery {
   prefer: Prefer;
 }
 
-export const planUrl = (q: TripQuery) => `/api/plan?${new URLSearchParams({ ...q })}`;
-export const usePlan = (q: TripQuery | null) => useApi<PlanResponse>(q ? planUrl(q) : null);
+/** `&brt=0` when you've said you have no Cowry card. */
+export const brtParam = (cowry: boolean) => (cowry ? '' : '&brt=0');
+export const planUrl = (q: TripQuery, cowry = true) => `/api/plan?${new URLSearchParams({ ...q })}${brtParam(cowry)}`;
+export function usePlan(q: TripQuery | null) {
+  const cowry = useCowry();
+  return useApi<PlanResponse>(q ? planUrl(q, cowry) : null);
+}

@@ -169,7 +169,7 @@ export function CardForm({ onSaved }: { onSaved: (id: string) => void }) {
           placeholder="0000 0000 0000 0000"
         />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 [&>label]:mt-0">
         <Field label="Expiry" error={exp.length === 5 && !expOk ? 'This date has passed.' : undefined}>
           <input
             value={exp}
@@ -332,7 +332,7 @@ export function ListCarDialog({ open, onClose }: DialogProps) {
       <Field label="Make and model">
         <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Toyota Camry" />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 [&>label]:mt-0">
         <Field label="Year" error={year && (y < 2008 || y > thisYear + 1) ? 'Hop lists cars from 2008 on.' : undefined}>
           <input value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" className={`${inputClass} num`} placeholder="2018" />
         </Field>
