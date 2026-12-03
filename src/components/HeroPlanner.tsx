@@ -7,8 +7,8 @@ import { RevealWords } from './motion/TextFx';
 
 
 const STATS = [
-  { n: '05', label: 'ways to travel, compared' },
-  { n: '24h', label: 'advice changes by the hour' },
+  { n: '24h', label: 'every hour ranked before you go' },
+  { n: '1 vs 5', label: 'one car for the day or five rides' },
   { n: '₦', label: 'fare ranges, not guesses' },
 ];
 
@@ -63,11 +63,11 @@ export function HeroPlanner({ onJumpToFleet }: HeroPlannerProps) {
           {/* Left: headline + planner */}
           <div className="lg:col-span-7 lg:pt-6">
             <h1 className="font-serif text-[clamp(3rem,6vw,6rem)] leading-[0.98] font-normal tracking-[-0.025em]">
-              <RevealWords text="Every way across Lagos, *ranked for the hour you leave.*" delay={0.1} />
+              <RevealWords text="Know when to leave. *Know when to rent instead.*" delay={0.1} />
             </h1>
             <motion.p {...enter(0.5)} className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
-              BRT, danfo, ride-hailing or a self-drive car. Hop weighs cost, time and the traffic at that hour, then tells you which
-              one wins and why.
+              Maps shows you the road. Hop makes the call: the hour that saves you the jam, and whether one car for the day
+              beats paying for every ride. BRT, danfo and ride-hailing all go into the sum.
             </motion.p>
 
             <motion.form

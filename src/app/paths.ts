@@ -1,6 +1,6 @@
 import type { Prefer } from '../../shared/types';
 
-type Params = Partial<{ from: string; to: string; t: string; prefer: Prefer; opt: string }>;
+type Params = Partial<{ from: string; to: string; t: string; prefer: Prefer; opt: string; by: string }>;
 
 const qs = (p: Params) => {
   const s = new URLSearchParams(Object.entries(p).filter((e): e is [string, string] => !!e[1])).toString();
@@ -10,6 +10,13 @@ const qs = (p: Params) => {
 export const planPath = (p: Params) => `/app/plan${qs(p)}`;
 export const tripPath = (p: Params) => `/app/go${qs(p)}`;
 export const homePath = (p: Params = {}) => `/app${qs(p)}`;
+
+const qsAny = (p: Record<string, string | undefined>) => qs(p as Params);
+export const dayPath = (p: { stops?: string[]; t?: string; stay?: string } = {}) => `/app/day${qsAny({ stops: p.stops?.join(','), t: p.t, stay: p.stay })}`;
+export const airportPath = (p: { to?: string; land?: string; flight?: string } = {}) => `/app/airport${qsAny(p)}`;
+
+/** A day of errands that shows the rent-or-ride sum. */
+export const DEMO_DAY = { stops: ['ikeja', 'yaba', 'vi', 'lekki-phase-1', 'ikeja', 'vi'], t: '09:00', stay: '30' };
 
 export const DEMO_TRIP = { from: 'yaba', to: 'lekki-phase-1', t: '08:00' } as const;
 

@@ -38,6 +38,7 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
   const p = params.get('prefer');
   const prefer = isPrefer(p) ? p : 'best';
   const optId = params.get('opt');
+  const by = params.get('by');
 
   // Pin the leave time in the URL so the page can be shared and reloaded
   useEffect(() => {
@@ -94,6 +95,15 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
     >
       {error && <ErrorState message={error} />}
       {loading && <Skeleton />}
+      {data && by && !selected && (
+        <p className="mb-3 flex items-start gap-3 rounded-2xl bg-go/12 px-4 py-3 text-[14px] leading-relaxed">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-go" aria-hidden="true" />
+          <span>
+            To be there by <span className="num font-semibold">{by}</span>, leave by <span className="num font-semibold">{data.departAt}</span>. You arrive about{' '}
+            <span className="num">{data.options[0].arriveAt}</span>, with a few minutes to spare.
+          </span>
+        </p>
+      )}
       {data && (selected ? <TripDetails plan={data} option={selected} /> : <Options plan={data} query={{ from, to, t: t!, prefer }} />)}
     </MapLayout>
   );
@@ -186,7 +196,7 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
   );
 }
 
-function ModeStrip({ legs }: { legs: Leg[] }) {
+export function ModeStrip({ legs }: { legs: Leg[] }) {
   const modes = legs.filter((l) => l.mode !== 'walk' || legs.length === 1).filter((l, i, arr) => i === 0 || arr[i - 1].mode !== l.mode);
   return (
     <span className="flex flex-wrap items-center gap-1">

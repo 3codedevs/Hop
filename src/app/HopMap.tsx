@@ -12,7 +12,7 @@ import { useDark } from './store';
 
 export interface MapPoint {
   lngLat: LngLat;
-  kind: 'from' | 'to';
+  kind: 'from' | 'to' | 'stop';
 }
 
 type LayerKey = 'traffic' | 'brt' | 'rail' | 'danfo' | 'stations' | 'landmarks';
@@ -72,6 +72,8 @@ function pinElement(kind: MapPoint['kind']) {
   el.style.cssText =
     kind === 'from'
       ? 'width:18px;height:18px;border-radius:999px;background:#fff;border:5px solid #0E0F0C;box-shadow:0 2px 8px rgb(14 15 12/.35)'
+      : kind === 'stop'
+      ? 'width:16px;height:16px;border-radius:999px;background:#fff;border:4px solid #FF5A1F;box-shadow:0 2px 8px rgb(14 15 12/.3)'
       : 'width:24px;height:24px;border-radius:999px;background:#FF5A1F;border:4px solid #fff;box-shadow:0 3px 12px rgb(14 15 12/.4)';
   return el;
 }

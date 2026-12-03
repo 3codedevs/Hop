@@ -85,7 +85,7 @@ export function WhyHopAndFleet() {
           <Kicker n={5}>Self-drive</Kicker>
           <ScrollFillText
             className="mt-6 max-w-5xl font-serif text-[clamp(2rem,3.8vw,3.5rem)] leading-[1.15] font-normal tracking-[-0.015em]"
-            text="A day of errands across Yaba, VI and Lekki can mean four ride-hails. Past a certain number of trips, one verified car for the day costs less. Hop does that sum for you."
+            text="A day of errands across Yaba, VI and Lekki can mean five ride-hails. Past a certain number of trips, one car for the day costs less. Hop does that sum for you."
           />
 
           {/* Calculator */}

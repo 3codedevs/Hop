@@ -144,3 +144,77 @@ export interface LeaveResponse {
   asked: string;
   slots: { t: string; minutes: number; arriveAt: string; title: string }[];
 }
+
+/** The four ways to do a day of stops. */
+export type DayWay = 'transit' | 'ride' | 'selfDrive' | 'withDriver';
+
+export interface DayLeg {
+  from: Place;
+  to: Place;
+  departAt: string;
+  km: number;
+  /** The best public-transport way and the ride-hail for this leg, at its leave time. */
+  transit: TripOption;
+  ride: TripOption;
+  /** Driving time in your own car (rented), parking included. */
+  driveMinutes: number;
+}
+
+export interface DayTotal {
+  way: DayWay;
+  title: string;
+  /** Time on the road across the day. */
+  minutes: number;
+  cost: Money;
+  /** What goes into the cost, in plain words. */
+  breakdown: string[];
+}
+
+export interface DayResponse {
+  stops: Place[];
+  startAt: string;
+  /** Minutes spent at each stop in between. */
+  stayMinutes: number;
+  km: number;
+  legs: DayLeg[];
+  totals: DayTotal[];
+  /** Hop's pick across the day, weighing time against money. */
+  pick: DayWay;
+  cheapest: DayWay;
+  headline: string;
+  reason: string;
+  /** If you'd ride-hail anyway: does one car for the day beat it? */
+  rentVsRide: {
+    winner: 'rent' | 'ride';
+    /** How much the winner saves, ₦. */
+    saving: number;
+    /** Trips like these in a day from which renting pays off. */
+    breakEvenTrips: number | null;
+    summary: string;
+  };
+}
+
+export interface ArriveResponse {
+  /** When you must arrive. */
+  by: string;
+  /** The latest leave time that still gets you there, with a few minutes spare. */
+  leaveAt: string;
+  arriveAt: string;
+  minutes: number;
+  title: string;
+  /** Minutes to spare if the trip runs to plan. */
+  spareMinutes: number;
+}
+
+export interface AirportResponse {
+  landAt: string;
+  flight: 'domestic' | 'international';
+  /** When you're likely through arrivals and ready to go. */
+  outAt: string;
+  /** Minutes from landing to the kerb. */
+  clearMinutes: number;
+  plan: PlanResponse;
+  /** A driver waiting at arrivals with your name, booked ahead. */
+  meet: TripOption;
+  advice: string;
+}

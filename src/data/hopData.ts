@@ -72,40 +72,40 @@ export const ROUTE_SCENARIOS: RouteScenario[] = [
   },
   {
     id: 'four-stops',
-    chipLabel: '4 stops across VI & Lekki',
-    query: 'Ikeja → Yaba → VI → Lekki → Ikeja today',
+    chipLabel: 'A day of 5 trips',
+    query: 'Ikeja → Yaba → VI → Lekki → Ikeja → VI today',
     origin: 'Ikeja',
-    destination: '4-stop day loop',
-    departure: 'All day, 09:00–19:00',
+    destination: '5 trips, from 09:00',
+    departure: 'All day, from 09:00',
     topPick: {
       mode: 'rental',
-      title: 'Self-drive day rental (Toyota Corolla · Verified)',
-      costLabel: '₦18,000 a day, plus fuel',
+      title: 'Rent one car for the day',
+      costLabel: 'About ₦27,100 with fuel and parking',
       timeLabel: 'Full day',
-      savingsBadge: 'Saves about ₦6,000 over four ride-hails',
+      savingsBadge: 'Saves about ₦2,400 over five ride-hails',
       reason:
-        'Four separate ride-hailing legs today estimate at ₦24,000 with surge risk. Renting one car keeps your schedule under your control.',
+        'Five ride-hails across the day come to about ₦29,500. One car with fuel and parking is about ₦27,100, and it waits for you at every stop. With four trips or fewer, Hop tells you to ride instead.',
       legs: [
         { label: 'Pickup Ikeja GRA', mode: 'rental', duration: '09:00' },
         { label: 'Yaba & VI', mode: 'rental', duration: '2 stops' },
-        { label: 'Lekki Phase 1', mode: 'rental', duration: '15:30' },
-        { label: 'Return Ikeja', mode: 'rental', duration: '19:00' },
+        { label: 'Lekki Phase 1', mode: 'rental', duration: '3rd stop' },
+        { label: 'Ikeja, then VI', mode: 'rental', duration: '2 more' },
       ],
       pathD: 'M 24 44 C 100 10, 170 76, 240 28 C 295 8, 335 64, 376 42',
     },
     alternatives: [
       {
         mode: 'ride',
-        label: '4× Ride-hailing trips (est.)',
-        costLabel: 'About ₦24,000',
+        label: '5 ride-hails (est.)',
+        costLabel: 'About ₦25,900–33,100',
         timeLabel: 'Surge risk',
         reliability: 'Wait time between stops',
       },
       {
         mode: 'brt',
         label: 'BRT + Danfo mix',
-        costLabel: 'About ₦3,400–4,800',
-        timeLabel: '3h 40m total',
+        costLabel: 'About ₦5,950–7,050',
+        timeLabel: '5h 47m on the road',
         reliability: '4 transfers',
       },
     ],
@@ -309,9 +309,9 @@ export const WHY_HOP = [
   },
   {
     num: '03',
-    label: 'BRT terminals',
-    title: 'The right terminal, and the right bay.',
-    body: 'Find the closest BRT stop, see every route that passes through it, and walk straight to where you board.',
+    label: 'Ride or rent',
+    title: 'One car can beat five rides.',
+    body: 'A day of errands adds up ride by ride. Hop does the sum for your stops and tells you when a self-drive car, or a car with a driver, costs less.',
   },
   {
     num: '04',
@@ -330,7 +330,7 @@ export const WHY_HOP = [
 export const FAQ_ITEMS = [
   {
     q: 'How is Hop different from Google Maps?',
-    a: 'Maps gives you a route. Hop ranks walking, BRT, danfo, ride-hailing and self-drive rental against each other for the hour you travel, then tells you why one wins.',
+    a: 'Google Maps gives you a route, including danfo and BRT, for the time you pick. Hop answers the two questions it leaves to you: which hour should I leave, and is one car for the day cheaper than paying for every ride?',
   },
   {
     q: 'Why does Hop show a range for danfo fares?',

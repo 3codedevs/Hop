@@ -1,6 +1,6 @@
 # Hop
 
-Every way across Lagos, ranked for the hour you leave. Hop compares BRT, trains, danfo, keke, ride-hailing and self-drive rental, and rents cars with or without a driver when that wins.
+Hop tells Lagos commuters **when to leave** and **whether to rent a car instead of taking rides**. It compares BRT, trains, danfo, keke, ride-hailing and self-drive rental for the hour you travel, and rents cars with or without a driver when that wins.
 
 - Landing page: `/`
 - Demo app: `/app` (Plan, Live map, Rent, Trips, Account)
@@ -30,6 +30,12 @@ How it works (`server/liveTraffic.ts`):
 - If the provider fails or takes longer than 2.5 seconds, Hop quietly uses the simulated model.
 
 The live map's hour-by-hour traffic colours are still simulated.
+
+## Plan your day, arrive by, and the airport
+
+- **Plan your day** (`/app/day`, `GET /api/day`): up to six stops. Each trip is planned for the hour you'd be on it, then the whole day is totalled four ways: public transport, ride-hail every trip, one rented car (day rate, fuel for the real road distance, parking), and a car with a driver. Hop picks one, and answers "ride or rent?" directly, with the number of trips from which renting pays off.
+- **Arrive by** (Plan screen, `GET /api/arrive`): the latest time you can leave and still arrive with 5 minutes to spare, scanning back in 5-minute steps.
+- **Flying in** (`/app/airport`, `GET /api/airport`): from your landing time and flight type, when you're through arrivals (about 25 min domestic, 60 international), the ways on from there, and whether a booked driver waiting at the exit beats a ride-hail from the pickup point. Late at night, Hop always suggests the driver.
 
 ## Live trip and rerouting
 

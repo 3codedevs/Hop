@@ -110,4 +110,11 @@ export const PRICES = {
   /** Cheapest self-drive car in the demo fleet, ₦ per day. */
   rentalFromPerDay: 16500,
   rentalLitresPer100km: 8,
+  /** A driver for the day, on top of the car, ₦ (the cheapest in the demo fleet). */
+  driverPerDay: 11000,
+  /** Fixed pickup from the airport with a driver waiting at arrivals, ₦ base plus per km. */
+  airportMeetBase: 9000,
+  airportMeetPerKm: 350,
+  /** Toll and parking ride-hail drivers pass on at the airport, ₦. */
+  airportRideExtra: 1500,
 };
