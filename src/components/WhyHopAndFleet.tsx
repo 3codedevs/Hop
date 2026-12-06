@@ -9,12 +9,14 @@ import { Kicker } from './Kicker';
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`;
 
 export function WhyHopAndFleet() {
-  const [trips, setTrips] = useState(4);
+  const [trips, setTrips] = useState(7);
   const [car, setCar] = useState<RentalCar | null>(null);
   const [step, setStep] = useState<'details' | 'confirmed'>('details');
 
-  const rideHail = trips * 6000;
-  const rental = 18000;
+  // Same sums as the planner: an average Lagos ride-hail of about ₦9,000 in 2026, against the
+  // cheapest self-drive car (₦45,000 a day) plus about ₦7,600 of fuel for a day of driving.
+  const rideHail = trips * 9000;
+  const rental = 45000 + 7600;
   const diff = rideHail - rental;
 
   const open = (c: RentalCar) => {
@@ -85,7 +87,7 @@ export function WhyHopAndFleet() {
           <Kicker n={5}>Self-drive</Kicker>
           <ScrollFillText
             className="mt-6 max-w-5xl font-serif text-[clamp(2rem,3.8vw,3.5rem)] leading-[1.15] font-normal tracking-[-0.015em]"
-            text="A day of errands across Yaba, VI and Lekki can mean four ride-hails. Past a certain number of trips, one verified car for the day costs less. Hop does that sum for you."
+            text="A day of errands across Yaba, VI and Lekki can mean six or seven ride-hails. From about six trips, one verified car for the day costs less. Hop does that sum for you."
           />
 
           {/* Calculator */}
@@ -103,13 +105,13 @@ export function WhyHopAndFleet() {
                   id="trips"
                   type="range"
                   min={1}
-                  max={6}
+                  max={8}
                   value={trips}
                   onChange={(e) => setTrips(Number(e.target.value))}
                   className="hop-range mt-8 w-full"
                 />
                 <div className="num mt-2 flex justify-between text-[12px] text-chalk/45">
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                     <span key={n}>{n}</span>
                   ))}
                 </div>
@@ -120,7 +122,7 @@ export function WhyHopAndFleet() {
                   <dd className="num mt-3 text-[clamp(1.5rem,3vw,2.5rem)] tracking-[-0.02em]">{naira(rideHail)}</dd>
                 </div>
                 <div className="border-l border-white/10 p-6 sm:p-10">
-                  <dt className="caption text-chalk/50">Self-drive, 1 day</dt>
+                  <dt className="caption text-chalk/50">Self-drive, 1 day with fuel</dt>
                   <dd className="num mt-3 text-[clamp(1.5rem,3vw,2.5rem)] tracking-[-0.02em]">{naira(rental)}</dd>
                 </div>
                 <div className="col-span-2 border-t border-white/10 p-6 sm:px-10">
