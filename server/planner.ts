@@ -78,7 +78,8 @@ function waitFor(line: Line, t: Traffic) {
 
 function rideMinutes(line: Line, a: Place, b: Place, t: Traffic) {
   const d = line.mode === 'rail' ? railKm(a, b) : roadKm(a, b);
-  if (line.mode === 'danfo') return (d / 24) * 60 * t.factor(a, b);
+  // Same roads as a car, a little slower for stops: danfo time follows car time in traffic
+  if (line.mode === 'danfo') return (d / 30) * 60 * t.factor(a, b);
   if (line.mode === 'brt') return (d / 30) * 60 * (1 + 0.15 * t.base) + 0.5; // mostly a dedicated lane
   return (d / 45) * 60 + 1;
 }

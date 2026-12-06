@@ -58,7 +58,7 @@ async function route(a: Pt, b: Pt) {
   const url = `https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson`;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      const res = await fetch(url, { headers: { 'user-agent': 'hop-demo-build/1.0' } });
+      const res = await fetch(url, { headers: { 'user-agent': 'hop-demo-build/1.0' }, signal: AbortSignal.timeout(20_000) });
       if (res.ok) {
         const j = await res.json();
         const r = j.routes?.[0];
