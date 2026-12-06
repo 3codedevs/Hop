@@ -311,7 +311,7 @@ export function ListCarDialog({ open, onClose }: DialogProps) {
   const [year, setYear] = useState('');
   const [kind, setKind] = useState('Sedan');
   const [placeId, setPlaceId] = useState('');
-  const [price, setPrice] = useState('18000');
+  const [price, setPrice] = useState('45000');
   const [days, setDays] = useState<string[]>(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
   const [thisYear] = useState(() => new Date().getFullYear());
   const y = Number(year);

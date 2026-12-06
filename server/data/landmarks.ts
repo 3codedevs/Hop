@@ -17,4 +17,9 @@ export const LANDMARKS: Landmark[] = [
   { name: 'Lekki Conservation Centre', lngLat: [3.5355, 6.4415], kind: 'landmark' },
   { name: 'Alausa Secretariat', lngLat: [3.357, 6.62], kind: 'landmark' },
   { name: 'Murtala Muhammed Airport', lngLat: [3.3212, 6.5774], kind: 'landmark' },
+  { name: 'Alaba International Market', lngLat: [3.189, 6.464], kind: 'market' },
+  { name: 'Trade Fair Complex', lngLat: [3.244, 6.466], kind: 'market' },
+  { name: 'Ikotun Roundabout', lngLat: [3.262, 6.55], kind: 'landmark' },
+  { name: 'Ikorodu Road, Anthony', lngLat: [3.37, 6.56], kind: 'landmark' },
+  { name: 'Lekki Free Trade Zone', lngLat: [3.9, 6.45], kind: 'landmark' },
 ];

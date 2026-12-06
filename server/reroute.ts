@@ -1,7 +1,7 @@
 import type { LngLat, Place, RerouteResponse, TravelMode, TripOption } from '../shared/types.js';
 import { LANDMARKS } from './data/landmarks.js';
-import { PLACES, PRICES } from './data/network.js';
-import { clock, km, plan, roadKm, roadPath } from './planner.js';
+import { PLACES } from './data/network.js';
+import { clock, fuelCost, km, plan, rideFare, roadKm, roadPath } from './planner.js';
 import type { Traffic } from './traffic.js';
 
 /** A road counts as blocked if it passes this close to the jam. */
@@ -82,10 +82,10 @@ function detour(from: Place, to: Place, jam: LngLat, traffic: Traffic, t: Return
   const { via, d } = best;
   const drive = (d / ROAD_KMH) * 60 * usual;
   const minutes = Math.round(drive);
-  // Ride: the same fare formula as the planner, for the new distance. Driving: just the fuel.
+  // Ride: the same fare formula as the planner, for the new distance. Driving: just the fuel, as the car is already paid for.
   const round100 = (n: number) => Math.max(100, Math.round(n / 100) * 100);
-  const fare = mode === 'ride' ? (600 + 140 * d + 18 * drive) * (1 + 0.6 * Math.min(1, traffic.base)) : (d * PRICES.rentalLitresPer100km * PRICES.petrolPerLitre) / 100;
-  const cost = mode === 'ride' ? { min: round100(fare * 0.9), max: round100(fare * 1.15), estimate: true } : { min: round100(fare), max: round100(fare), estimate: true };
+  const fuel = round100(fuelCost(d));
+  const cost = mode === 'ride' ? rideFare(d, drive, traffic) : { min: fuel, max: fuel, estimate: true };
   const first = roadPath(from, via);
   const path = [...first, ...roadPath(via, to).slice(1)];
   const verb = mode === 'ride' ? 'Ride' : 'Drive';

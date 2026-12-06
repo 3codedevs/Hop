@@ -48,7 +48,8 @@ All of it is kept in the browser's local storage and marked as a demo where it p
 - **Frontend:** React 19, Vite, Tailwind v4, framer-motion, MapLibre with Hop’s own map style (OpenFreeMap tiles).
 - **API:** Web-standard handlers in `api/`, deployed as Vercel Functions. In development, a Vite plugin serves the same handlers.
 - **Logic and demo data:** in `server/` (planner, traffic model, network, fleet). Shared types are in `shared/`.
-- **Road shapes:** `server/data/roads.ts` is generated once from OSRM (© OpenStreetMap contributors) by `node scripts/fetch-roads.ts`.
+- **Road shapes:** `server/data/roads.ts` is generated from OSRM (© OpenStreetMap contributors) by `node scripts/fetch-roads.ts`. After adding places to `server/data/network.ts`, run it again: it keeps the pairs it already has and fetches only the new ones (`--all` refetches everything).
+- **Prices:** the fleet is in `server/data/fleet.ts`, and petrol and the ride-hail fare model (`RIDE`) are in `server/data/network.ts`. The planner quotes self-drive with the cheapest car you can drive yourself.
 
 ## Docs
 

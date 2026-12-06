@@ -104,22 +104,22 @@ function Screen({ step }: { step: number }) {
     );
   return (
     <div>
-      <div className="text-[20px] font-semibold tracking-[-0.01em]">Your day: 4 stops</div>
+      <div className="text-[20px] font-semibold tracking-[-0.01em]">Your day: 6 stops</div>
       <div className="mt-3 overflow-hidden rounded-xl">
-        <img src="/img/corolla-sedan.jpg" srcSet={srcSet('/img/corolla-sedan.jpg')} sizes="320px" alt="" loading="lazy" decoding="async" className="h-28 w-full object-cover" />
+        <img src="/img/car-accent-2016.jpg" srcSet={srcSet('/img/car-accent-2016.jpg')} sizes="320px" alt="" loading="lazy" decoding="async" className="h-28 w-full object-cover" />
       </div>
       <div className="mt-3 flex items-center justify-between text-[13px]">
         <span className="flex items-center gap-2">
           <Car className="h-4 w-4 text-muted" />
-          Corolla · verified
+          Accent · verified, with fuel
         </span>
-        <span className="num">₦18,000</span>
+        <span className="num">₦52,600</span>
       </div>
       <div className="mt-2 flex items-center justify-between text-[13px] text-muted">
         <span className="flex items-center gap-2">
-          <Navigation className="h-4 w-4" />4 ride-hails
+          <Navigation className="h-4 w-4" />6 ride-hails
         </span>
-        <span className="num line-through">₦24,000</span>
+        <span className="num line-through">₦54,000</span>
       </div>
       <div className="mt-4 flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-[14px] font-semibold text-paper">
         Book for today <ArrowRight className="h-4 w-4" />

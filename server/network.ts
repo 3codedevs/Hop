@@ -12,6 +12,8 @@ const CORRIDORS = [
   { id: 'eko-bridge', name: 'Eko Bridge', from: 'costain', to: 'cms' },
   { id: 'apapa-oshodi', name: 'Apapa–Oshodi Expressway', from: 'apapa', to: 'oshodi' },
   { id: 'abeokuta-exp', name: 'Lagos–Abeokuta Expressway', from: 'abule-egba', to: 'oshodi' },
+  { id: 'badagry-exp', name: 'Lagos–Badagry Expressway', from: 'ojo', to: 'mile2' },
+  { id: 'ikotun-egbeda', name: 'Ikotun–Egbeda Road', from: 'ikotun', to: 'egbeda' },
 ];
 
 const RANK: Record<TrafficLevel, number> = { clear: 0, moderate: 1, heavy: 2, gridlock: 3 };
