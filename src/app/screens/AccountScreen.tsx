@@ -3,6 +3,7 @@ import { Bell, CarFront, Check, ChevronRight, CreditCard, Info, Languages, Layou
 import { Link } from '../../components/Link';
 import { usePlaces } from '../api';
 import { CardsDialog, LanguageDialog, ListCarDialog, NotificationsDialog, PayoutDialog, VerifyDialog } from '../features/AccountDialogs';
+import { OwnerRequests } from '../features/OwnerRequests';
 import { SavedPlaceRows } from '../features/SavedPlaces';
 import { naira } from '../format';
 import { LANGS } from '../i18n';
@@ -100,6 +101,7 @@ export function AccountScreen() {
               ))}
             </ul>
           )}
+          <OwnerRequests />
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
             <Stat label="Earned this month" value={naira(earned)} />
             <Stat label="Cars live" value={String(liveCars.length)} />

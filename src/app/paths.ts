@@ -12,7 +12,7 @@ export const tripPath = (p: Params) => `/app/go${qs(p)}`;
 export const homePath = (p: Params = {}) => `/app${qs(p)}`;
 
 const qsAny = (p: Record<string, string | undefined>) => qs(p as Params);
-export const dayPath = (p: { stops?: string[]; t?: string; stay?: string } = {}) => `/app/day${qsAny({ stops: p.stops?.join(','), t: p.t, stay: p.stay })}`;
+export const dayPath = (p: { stops?: string[]; t?: string; stay?: string; ppl?: string } = {}) => `/app/day${qsAny({ stops: p.stops?.join(','), t: p.t, stay: p.stay, ppl: p.ppl === '1' ? undefined : p.ppl })}`;
 export const airportPath = (p: { to?: string; land?: string; flight?: string } = {}) => `/app/airport${qsAny(p)}`;
 
 /** A day of errands that shows the rent-or-ride sum. */

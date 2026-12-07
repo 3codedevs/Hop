@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from 'react';
-import { ArrowRight, Bookmark, CarFront, ChevronRight, Navigation, Route, Ticket, Trash2 } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, Bookmark, Camera, CarFront, ChevronRight, LoaderCircle, Navigation, Route, Ticket, Trash2, UserRound } from 'lucide-react';
 import { Link } from '../../components/Link';
 import { useCars, usePlaces } from '../api';
+import { CarCheckDialog } from '../features/CarCheck';
 import { SaveRouteDialog } from '../features/SaveRouteDialog';
 import { duration, naira } from '../format';
 import { planPath } from '../paths';
-import { recentStore, savedCarsStore, savedRoutesStore, tripLogStore, useBookings, useRecent, useSavedCars, useSavedRoutes, useTripLog } from '../store';
+import { recentStore, savedCarsStore, savedRoutesStore, settleRequests, tripLogStore, useBookings, useChecks, useDriverPlan, useRecent, useSavedCars, useSavedRoutes, useTripLog, type Booking } from '../store';
 import { PageTitle } from '../ui';
 
 const TABS = [
@@ -23,14 +24,19 @@ export function TripsScreen() {
   const [saving, setSaving] = useState(false);
   const recent = useRecent();
   const done = useTripLog();
-  const bookings = useBookings().filter((b) => b.status === 'confirmed');
+  const bookings = useBookings().filter((b) => b.status === 'confirmed' || b.status === 'requested');
+  const plan = useDriverPlan();
+  const checks = useChecks();
+  const [checking, setChecking] = useState<Booking | null>(null);
+  // Demo owners answer within seconds; settle any that came due while you were away
+  useEffect(settleRequests, []);
   const routes = useSavedRoutes();
   const savedCarIds = useSavedCars();
   const { data: places = [] } = usePlaces();
   const { data: carData } = useCars();
   const savedCars = (carData?.cars ?? []).filter((c) => savedCarIds.includes(c.id));
   const name = (id: string) => places.find((p) => p.id === id)?.name ?? '…';
-  const counts: Record<TabId, number> = { upcoming: bookings.length, recent: done.length + recent.length, saved: routes.length + savedCars.length };
+  const counts: Record<TabId, number> = { upcoming: bookings.length + (plan ? 1 : 0), recent: done.length + recent.length, saved: routes.length + savedCars.length };
 
   return (
     <div className="shell max-w-3xl py-7 lg:py-10">
@@ -53,6 +59,19 @@ export function TripsScreen() {
       </div>
 
       <div className="mt-6" role="tabpanel">
+        {tab === 'upcoming' && plan && (
+          <Link to="/app/driver" className="mb-3 flex items-center gap-4 rounded-[20px] bg-surface p-5 ring-1 ring-line hover:ring-ink/40">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-signal/15 text-signal-deep"><UserRound className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="caption block text-muted">Driver days{plan.paused ? ' · paused' : ''}</span>
+              <span className="mt-0.5 block text-[16px] font-semibold">{name(plan.from)} to {name(plan.to)}</span>
+              <span className="block text-[13px] text-muted">
+                Driver on {plan.driverDays.join(', ') || 'no days'} at <span className="num">{plan.goAt}</span> · the other days Hop says when to leave
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
+          </Link>
+        )}
         {tab === 'upcoming' &&
           (bookings.length ? (
             <ul className="space-y-3">
@@ -63,17 +82,29 @@ export function TripsScreen() {
                       <div className="caption text-muted">Car rental · {b.ref}</div>
                       <div className="mt-1 text-[17px] font-semibold">{b.carName}</div>
                     </div>
-                    <span className="rounded-full bg-go/12 px-2.5 py-1 text-[12px] font-medium text-go">Confirmed</span>
+                    {b.status === 'requested' ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/6 px-2.5 py-1 text-[12px] font-medium"><LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> Waiting for {b.owner.split(' ')[0]}</span>
+                    ) : (
+                      <span className="rounded-full bg-go/12 px-2.5 py-1 text-[12px] font-medium text-go">Confirmed</span>
+                    )}
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-3 text-[14px] sm:grid-cols-4">
                     <Item label="Pickup" value={day(b.start)} />
                     <Item label="Where" value={`${b.area}, from ${b.owner}`} />
                     <Item label="Length" value={`${b.days} day${b.days > 1 ? 's' : ''}${b.withDriver ? ', with driver' : ''}`} />
-                    <Item label="Paid" value={naira(b.total)} />
+                    <Item label={b.status === 'requested' ? 'Held' : 'Paid'} value={naira(b.total)} />
                   </dl>
                   <p className="mt-3 text-[13px] text-muted">
-                    {b.owner} shares the exact pickup address the day before. Includes a {naira(b.deposit)} deposit, back within 48 hours of a clean return.
+                    {b.status === 'requested'
+                      ? `${b.owner} has 2 hours to accept. Nothing is charged unless they do.`
+                      : `${b.owner} shares the exact pickup address the day before. Includes a ${naira(b.deposit)} deposit, back within 48 hours of a clean return.`}
                   </p>
+                  {b.status === 'confirmed' && !b.withDriver && (
+                    <button type="button" onClick={() => setChecking(b)} className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[14px] font-medium hover:border-ink/40">
+                      <Camera className="h-4 w-4" aria-hidden="true" />
+                      {!checks[b.id]?.pickupDone ? 'Pickup photos' : !checks[b.id]?.backDone ? 'Return photos' : 'Before and after'}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -219,6 +250,7 @@ export function TripsScreen() {
           ))}
       </div>
       <SaveRouteDialog open={saving} onClose={() => setSaving(false)} />
+      {checking && <CarCheckDialog open onClose={() => setChecking(null)} checkId={checking.id} carName={checking.carName} />}
     </div>
   );
 }

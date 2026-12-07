@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, LocateFixed, PlaneLanding, Route } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, LocateFixed, PlaneLanding, Route, UserRound } from 'lucide-react';
 import type { ArriveResponse, Prefer } from '../../../shared/types';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
@@ -200,6 +200,14 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
             <PlaneLanding className="h-5 w-5 text-signal-deep" aria-hidden="true" />
             <span className="text-[15px] leading-tight font-medium">Flying in?</span>
             <span className="text-[12.5px] leading-snug text-muted">From the airport, the smart way on</span>
+          </Link>
+          <Link to="/app/driver" className="hop-press col-span-2 flex items-center gap-3 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
+            <UserRound className="h-5 w-5 shrink-0 text-signal-deep" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] leading-tight font-medium">Driver days</span>
+              <span className="block text-[12.5px] leading-snug text-muted">A driver on Mon and Tue, Hop on the other days</span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           </Link>
         </div>
 

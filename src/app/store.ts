@@ -145,10 +145,90 @@ export interface Booking {
   deposit: number;
   card: string;
   on: string;
-  status: 'confirmed' | 'cancelled';
+  /** requested: sent to the owner, card held but not charged. */
+  status: 'requested' | 'confirmed' | 'declined' | 'cancelled';
 }
 export const bookingsStore = createStore<Booking[]>('hop.bookings', []);
 export const useBookings = () => useStore(bookingsStore);
+
+/** Demo owners answer a request within a few seconds (a real owner gets 2 hours). */
+export const OWNER_REPLY_MS = 5000;
+export function settleRequests() {
+  const now = Date.now();
+  const list = bookingsStore.get();
+  const due = list.filter((b) => b.status === 'requested' && now - Date.parse(b.on) >= OWNER_REPLY_MS);
+  if (!due.length) return;
+  bookingsStore.set(list.map((b) => (due.includes(b) ? { ...b, status: 'confirmed' } : b)));
+  due.forEach((b) => toast(`${b.owner} accepted your booking for the ${b.carName}.`));
+}
+
+// ---------------------------------------------------------------- requests to rent your car
+
+export interface Renter {
+  name: string;
+  verified: boolean;
+  rating: number;
+  trips: number;
+}
+export interface RentRequest {
+  id: string;
+  listingId: string;
+  carName: string;
+  renter: Renter;
+  note: string;
+  /** First day, yyyy-mm-dd. */
+  start: string;
+  days: number;
+  withDriver: boolean;
+  /** What the owner earns after Hop's fee. */
+  payout: number;
+  status: 'pending' | 'accepted' | 'declined';
+  on: string;
+}
+export const requestsStore = createStore<RentRequest[]>('hop.requests', []);
+export const useRequests = () => useStore(requestsStore);
+
+// ---------------------------------------------------------------- photo check at pickup and return
+
+export interface CheckPhoto {
+  src: string;
+  at: string;
+}
+export interface CarCheck {
+  carName: string;
+  pickup: Record<string, CheckPhoto>;
+  pickupDone?: string;
+  back: Record<string, CheckPhoto>;
+  backDone?: string;
+  outcome?: { kind: 'clean' | 'damage'; note?: string; on: string };
+}
+export const checksStore = createStore<Record<string, CarCheck>>('hop.checks', {});
+export const useChecks = () => useStore(checksStore);
+export function updateCheck(id: string, carName: string, change: (c: CarCheck) => CarCheck) {
+  const all = checksStore.get();
+  const current = all[id] ?? { carName, pickup: {}, back: {} };
+  checksStore.set({ ...all, [id]: change(current) });
+}
+
+// ---------------------------------------------------------------- driver days
+
+export interface DriverPlan {
+  from: string;
+  to: string;
+  /** Days you travel, e.g. Mon–Fri. */
+  workDays: string[];
+  /** The days a driver picks you up, every week. */
+  driverDays: string[];
+  goAt: string;
+  /** Empty when the driver only takes you there. */
+  backAt: string;
+  /** One-off extra driver days for one week: { weekOf: Monday yyyy-mm-dd, days }. */
+  extra: { weekOf: string; days: string[] };
+  paused: boolean;
+  on: string;
+}
+export const driverPlanStore = createStore<DriverPlan | null>('hop.driverPlan', null);
+export const useDriverPlan = () => useStore(driverPlanStore);
 
 export interface Verification {
   status: 'none' | 'verified';
@@ -234,6 +314,9 @@ export function resetDemo() {
   savedRoutesStore.set([]);
   savedCarsStore.set([]);
   bookingsStore.set([]);
+  requestsStore.set([]);
+  checksStore.set({});
+  driverPlanStore.set(null);
   verifyStore.set({ status: 'none' });
   listingsStore.set([]);
   payoutStore.set(null);

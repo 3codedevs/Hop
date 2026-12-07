@@ -18,10 +18,12 @@ import {
   useVerification,
   verifyStore,
   type Lang,
+  type Listing,
   type NotifyPrefs,
 } from '../store';
 import { LANGS } from '../i18n';
 import { cardBrand, luhn } from './data';
+import { seedRequests } from './rentRequests';
 
 interface DialogProps {
   open: boolean;
@@ -319,8 +321,14 @@ export function ListCarDialog({ open, onClose }: DialogProps) {
   const ok = name.trim().length >= 3 && y >= 2008 && y <= thisYear + 1 && !!placeId && p >= 8000 && p <= 150000 && days.length > 0;
 
   const submit = () => {
-    listingsStore.set([{ id: uid(), name: name.trim(), year: y, kind, placeId, pricePerDay: p, days, status: 'In review', on: new Date().toISOString() }, ...listingsStore.get()]);
+    const listing: Listing = { id: uid(), name: name.trim(), year: y, kind, placeId, pricePerDay: p, days, status: 'In review', on: new Date().toISOString() };
+    listingsStore.set([listing, ...listingsStore.get()]);
     toast('Thanks. Hop will review your car within a day.');
+    // Demo: requests start coming in, so the owner side can be tried straight away
+    setTimeout(() => {
+      seedRequests(listing);
+      toast(`New request: Tolu A. wants your ${listing.name}. See it in Account.`);
+    }, 3000);
     setName('');
     setYear('');
     onClose();

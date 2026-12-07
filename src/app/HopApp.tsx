@@ -7,6 +7,7 @@ import { AccountScreen } from './screens/AccountScreen';
 import { AdminScreen } from './screens/AdminScreen';
 import { AirportScreen } from './screens/AirportScreen';
 import { DayScreen } from './screens/DayScreen';
+import { DriverScreen } from './screens/DriverScreen';
 import { CarScreen } from './screens/CarScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MapScreen } from './screens/MapScreen';
@@ -33,6 +34,7 @@ const ROUTES: Record<string, { tab: Tab; title: string }> = {
   '/app/go': { tab: 'plan', title: 'Your trip' },
   '/app/day': { tab: 'plan', title: 'Plan your day' },
   '/app/airport': { tab: 'plan', title: 'Flying into Lagos' },
+  '/app/driver': { tab: 'plan', title: 'Driver days' },
   '/app/map': { tab: 'map', title: 'Live map' },
   '/app/rent': { tab: 'rent', title: 'Rent a car' },
   '/app/rent/car': { tab: 'rent', title: 'Car details' },
@@ -71,6 +73,7 @@ export default function HopApp() {
     case '/app/go': screen = <TripScreen key={key} params={q} />; break;
     case '/app/day': screen = <DayScreen params={q} />; break;
     case '/app/airport': screen = <AirportScreen params={q} />; break;
+    case '/app/driver': screen = <DriverScreen />; break;
     case '/app/map': screen = <MapScreen />; break;
     case '/app/rent': screen = <RentScreen params={q} />; break;
     case '/app/rent/car': screen = <CarScreen id={q.get('id') ?? ''} params={q} />; break;

@@ -4,7 +4,7 @@ import { Link } from '../../components/Link';
 import type { Car } from '../cars';
 import { DemoNote, Dialog, Field, PrimaryButton, inputClass } from '../Dialog';
 import { naira } from '../format';
-import { bookingsStore, chatsStore, toast, uid, useCards, useChats, useVerification, type ChatMessage } from '../store';
+import { OWNER_REPLY_MS, bookingsStore, chatsStore, settleRequests, toast, uid, useBookings, useCards, useChats, useVerification, type ChatMessage } from '../store';
 import { CardForm } from './AccountDialogs';
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -33,6 +33,8 @@ export function BookingDialog({ open, onClose, car, days, withDriver, total, onV
   const [step, setStep] = useState<Step>('details');
   const [card, setCard] = useState<string | null>(null);
   const [ref, setRef] = useState('');
+  const sent = useBookings().find((b) => b.ref === ref);
+  const accepted = sent?.status === 'confirmed';
   const chosen = cards.find((c) => c.id === card) ?? cards[0];
   const needsId = !withDriver && !verified;
   const end = iso(new Date(new Date(`${start}T12:00:00`).getTime() + days * 86_400_000));
@@ -48,25 +50,27 @@ export function BookingDialog({ open, onClose, car, days, withDriver, total, onV
     setTimeout(() => {
       const r = `HOP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
       bookingsStore.set([
-        { id: uid(), ref: r, carId: car.id, carName: `${car.name} ${car.year}`, area: car.area, owner: car.owner, start, days, withDriver, total, deposit: car.deposit, card: `${chosen.brand} ····${chosen.last4}`, on: new Date().toISOString(), status: 'confirmed' },
+        { id: uid(), ref: r, carId: car.id, carName: `${car.name} ${car.year}`, area: car.area, owner: car.owner, start, days, withDriver, total, deposit: car.deposit, card: `${chosen.brand} ····${chosen.last4}`, on: new Date().toISOString(), status: 'requested' },
         ...bookingsStore.get(),
       ]);
       setRef(r);
       setStep('done');
-    }, 1600);
+      // Demo: the owner says yes a few seconds later
+      setTimeout(settleRequests, OWNER_REPLY_MS + 50);
+    }, 1200);
   };
 
   const footer =
     step === 'details' ? (
       needsId ? <PrimaryButton tone="ink" onClick={onVerify}>Verify my licence first</PrimaryButton> : <PrimaryButton onClick={() => setStep('pay')} disabled={!start}>Continue to payment</PrimaryButton>
     ) : step === 'pay' ? (
-      <PrimaryButton onClick={pay} disabled={!chosen}>Pay {naira(total)}</PrimaryButton>
+      <PrimaryButton onClick={pay} disabled={!chosen}>Send request · hold {naira(total)}</PrimaryButton>
     ) : step === 'done' ? (
       <Link to="/app/trips" onClick={close} className="hop-press inline-flex h-13 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-paper">See it in your trips</Link>
     ) : undefined;
 
   return (
-    <Dialog open={open} title={step === 'done' ? 'Booked' : step === 'details' ? 'Book this car' : 'Pay'} onClose={close} footer={footer}>
+    <Dialog open={open} title={step === 'done' ? (accepted ? 'Booked' : 'Request sent') : step === 'details' ? 'Book this car' : 'Pay'} onClose={close} footer={footer}>
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-line">
         <span>
           <span className="block text-[15px] font-semibold">{car.name} <span className="num font-normal text-muted">{car.year}</span></span>
@@ -109,26 +113,33 @@ export function BookingDialog({ open, onClose, car, days, withDriver, total, onV
           <div className="mt-1">
             <CardForm onSaved={(id) => setCard(id)} />
           </div>
-          <DemoNote>Demo: no money moves. The real app would charge through a provider like Paystack.</DemoNote>
+          <p className="mt-4 text-[13px] text-muted">{car.owner} gets your request and has 2 hours to accept. Hop only holds the money on your card, and charges it if they say yes.</p>
+          <DemoNote>Demo: no money moves. The real app would hold and charge through a provider like Paystack.</DemoNote>
         </>
       )}
 
       {step === 'paying' && (
         <p className="mt-6 flex items-center gap-3 text-[15px]" aria-live="polite">
-          <LoaderCircle className="h-5 w-5 animate-spin" /> Confirming with {car.owner}…
+          <LoaderCircle className="h-5 w-5 animate-spin" /> Sending your request to {car.owner}…
         </p>
       )}
 
       {step === 'done' && (
-        <div className="mt-5 rounded-2xl bg-go/10 p-4">
-          <div className="flex items-center gap-2 text-[15px] font-semibold text-go"><Check className="h-4 w-4" /> {car.owner} confirmed your booking</div>
+        <div className={`mt-5 rounded-2xl p-4 ${accepted ? 'bg-go/10' : 'bg-ink/5'}`} aria-live="polite">
+          {accepted ? (
+            <div className="flex items-center gap-2 text-[15px] font-semibold text-go"><Check className="h-4 w-4" /> {car.owner} accepted your booking</div>
+          ) : (
+            <div className="flex items-center gap-2 text-[15px] font-semibold"><LoaderCircle className="h-4 w-4 animate-spin" /> Waiting for {car.owner} to accept</div>
+          )}
           <dl className="mt-3 space-y-1.5 text-[14px]">
             <div className="flex justify-between"><dt className="text-muted">Reference</dt><dd className="num font-medium">{ref}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Pickup</dt><dd>{nice(start)} · {car.area}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Return</dt><dd>{nice(end)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Paid</dt><dd className="num">{naira(total)} · {chosen?.brand} ····{chosen?.last4}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">{accepted ? 'Paid' : 'Held'}</dt><dd className="num">{naira(total)} · {chosen?.brand} ····{chosen?.last4}</dd></div>
           </dl>
-          <p className="mt-3 text-[13px] text-muted">{car.owner} shares the exact pickup address the day before.</p>
+          <p className="mt-3 text-[13px] text-muted">
+            {accepted ? `${car.owner} shares the exact pickup address the day before. At pickup, you both photograph the car from every side in Trips.` : 'If they say no, or don’t answer in 2 hours, the hold is released and nothing is charged.'}
+          </p>
         </div>
       )}
     </Dialog>
