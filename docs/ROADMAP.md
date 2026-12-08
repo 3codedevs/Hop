@@ -34,7 +34,9 @@ Verification is per action, not per account type:
 
 Under the hood:
 - **API:** `/api/plan`, `/api/places`, `/api/network` and `/api/cars`, running as Vercel Functions.
-- **Road shapes:** real OpenStreetMap routes for 595 place pairs.
+- **Coverage:** 59 places across Lagos, from Badagry and Ojo in the west to Ikorodu, Epe and Awoyaya in the east, with 4 BRT and rail lines and 31 danfo routes.
+- **Road shapes:** real OpenStreetMap routes for every pair of places (1,711 pairs).
+- **Prices:** car rentals, driver fees and deposits at late-2026 Lagos rates (self-drive from ₦45,000 a day), ride-hail fares tuned to Uber/Bolt, and petrol at ₦1,190 a litre. Self-drive is priced for the whole day, with fuel there and back, and compared with a ride there and back.
 - **Traffic:** a simulated traffic model. It is tidal, towards the Island in the morning and back to the mainland in the evening.
 
 ---

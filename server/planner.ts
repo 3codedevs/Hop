@@ -1,5 +1,6 @@
 import type { Leg, LngLat, Money, Place, PlanResponse, Prefer, TrafficSource, TravelMode, TripOption } from '../shared/types.js';
-import { BRIDGES, LINES, PLACES, PLACE_BY_ID, PRICES, type Line } from './data/network.js';
+import { FLEET } from './data/fleet.js';
+import { BRIDGES, LINES, PLACES, PLACE_BY_ID, PRICES, RIDE, type Line } from './data/network.js';
 import { road } from './roads.js';
 import { simulatedTraffic, trafficLevel, type Traffic } from './traffic.js';
 
@@ -57,6 +58,18 @@ interface Edge {
 export const LINE_BY_ID = new Map(LINES.map((l) => [l.id, l]));
 const rush = (t: Traffic) => Math.min(1, t.base);
 
+/** Ride-hail fare for a drive of `d` km taking `driveMinutes`, with rush-hour surge. */
+export function rideFare(d: number, driveMinutes: number, t: Traffic): Money {
+  const fare = (RIDE.base + RIDE.perKm * d + RIDE.perMinute * driveMinutes) * (1 + RIDE.surge * rush(t));
+  return { min: round100(fare * 0.9), max: round100(fare * 1.15), estimate: true };
+}
+
+/** The cheapest car you can drive yourself: the price the planner quotes for self-drive. */
+export const SELF_DRIVE = [...FLEET].filter((c) => !c.driverOnly).sort((a, b) => a.pricePerDay - b.pricePerDay)[0];
+
+/** Petrol for `d` km in the self-drive car. */
+export const fuelCost = (d: number) => (d * SELF_DRIVE.litresPer100km * PRICES.petrolPerLitre) / 100;
+
 function waitFor(line: Line, t: Traffic) {
   if (line.mode === 'danfo') return 4 + 8 * rush(t);
   if (line.mode === 'brt') return 5 + 12 * rush(t); // queues at the terminals in rush hour
@@ -65,7 +78,8 @@ function waitFor(line: Line, t: Traffic) {
 
 function rideMinutes(line: Line, a: Place, b: Place, t: Traffic) {
   const d = line.mode === 'rail' ? railKm(a, b) : roadKm(a, b);
-  if (line.mode === 'danfo') return (d / 24) * 60 * t.factor(a, b);
+  // Same roads as a car, a little slower for stops: danfo time follows car time in traffic
+  if (line.mode === 'danfo') return (d / 30) * 60 * t.factor(a, b);
   if (line.mode === 'brt') return (d / 30) * 60 * (1 + 0.15 * t.base) + 0.5; // mostly a dedicated lane
   return (d / 45) * 60 + 1;
 }
@@ -303,10 +317,9 @@ export function roadOptions(from: Place, to: Place, t: Traffic, depart: number):
   const options: TripOption[] = [];
 
   const pickup = Math.round(4 + 5 * rush(t));
-  const surge = 1 + 0.6 * rush(t);
-  const fare = (600 + 140 * d + 18 * drive) * surge;
+  const surge = 1 + RIDE.surge * rush(t);
   const rideMin = Math.round(pickup + drive);
-  const rideCost: Money = { min: round100(fare * 0.9), max: round100(fare * 1.15), estimate: true };
+  const rideCost = rideFare(d, drive, t);
   options.push({
     id: 'ride',
     mode: 'ride',
@@ -319,20 +332,27 @@ export function roadOptions(from: Place, to: Place, t: Traffic, depart: number):
     note: '',
   });
 
-  const fuel = (d * PRICES.rentalLitresPer100km * PRICES.petrolPerLitre) / 100;
-  const total = round100(PRICES.rentalFromPerDay + fuel);
+  // A rented car is yours for the day, so price it as a day: the car, plus fuel there and back.
+  // The note compares it with a ride there and back, so the two are like for like.
+  const fuel = fuelCost(d * 2);
+  const total = round100(SELF_DRIVE.pricePerDay + fuel);
   const driveMin = Math.round(drive + 3);
   const rentCost: Money = { min: total, max: total, estimate: true };
+  const rideBoth = round100(mid(rideCost) * 2);
+  const ridesToPay = Math.ceil(total / mid(rideCost));
   options.push({
     id: 'rental',
     mode: 'rental',
     title: 'Self-drive',
     minutes: driveMin,
     cost: rentCost,
-    legs: [{ mode: 'rental', from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: driveMin, cost: rentCost, instruction: `Drive yourself to ${to.name}`, detail: `Car from ${naira(PRICES.rentalFromPerDay)} a day, plus about ${naira(fuel)} fuel`, path }],
+    legs: [{ mode: 'rental', from: from.name, to: to.name, fromId: from.id, toId: to.id, minutes: driveMin, cost: rentCost, instruction: `Drive yourself to ${to.name}`, detail: `${SELF_DRIVE.name} from ${naira(SELF_DRIVE.pricePerDay)} a day, plus about ${naira(fuel)} fuel there and back`, path }],
     arriveAt: clock(depart + driveMin),
     tags: [],
-    note: '',
+    note:
+      rideBoth >= total
+        ? `For the whole day. A ride there and back costs about ${naira(rideBoth)}, so the car already pays off.`
+        : `For the whole day. A ride there and back costs about ${naira(rideBoth)}; the car pays off from about ${ridesToPay} rides in a day.`,
   });
 
   const straight = km(from.lngLat, to.lngLat) * 1.25;
@@ -364,7 +384,6 @@ function noteFor(o: TripOption, t: Traffic): string {
     case 'rail': return 'No traffic on the rails, but trains run less often.';
     case 'danfo': return 'Cheapest. Fares move, so confirm before you board.';
     case 'ride': return t.base > 0.8 ? 'Door to door, but stuck in the same traffic.' : 'Door to door and quick right now.';
-    case 'rental': return 'Worth it for a day of stops, not one trip.';
     case 'walk': return 'No fare and no waiting.';
     default: return '';
   }
@@ -410,7 +429,7 @@ export function plan(
   if (!from || !to) throw new Error('Unknown place');
 
   const options = [...transitOptions(from, to, traffic, minuteOfDay, brt), ...roadOptions(from, to, traffic, minuteOfDay)];
-  for (const o of options) o.note = noteFor(o, traffic);
+  for (const o of options) o.note ||= noteFor(o, traffic);
 
   // Self-drive is shown for comparison but never wins a single trip: renting pays off over a day of stops.
   const trip = options.filter((o) => o.mode !== 'rental');

@@ -1,6 +1,6 @@
 import type { DayLeg, DayResponse, DayTotal, DayWay, Money, TripOption } from '../shared/types.js';
-import { PLACE_BY_ID, PRICES } from './data/network.js';
-import { clock, naira, plan, roadKm } from './planner.js';
+import { PLACE_BY_ID } from './data/network.js';
+import { SELF_DRIVE, clock, fuelCost, naira, plan, roadKm } from './planner.js';
 
 /** Value of a minute in naira, the same balance the trip planner uses. */
 const NAIRA_PER_MINUTE = 30;
@@ -47,7 +47,7 @@ export function planDay({ stops: ids, startMinute, stayMinutes, brt = true }: Da
   }
 
   const km = legs.reduce((s, l) => s + l.km, 0);
-  const fuel = (km * PRICES.rentalLitresPer100km * PRICES.petrolPerLitre) / 100;
+  const fuel = fuelCost(km);
   const parking = PARKING_PER_STOP * legs.length;
   const sum = (pick: (l: DayLeg) => TripOption) => legs.reduce((m, l) => add(m, pick(l).cost), { min: 0, max: 0, estimate: false } as Money);
   const legCount = `${legs.length} ${legs.length === 1 ? 'trip' : 'trips'}`;
@@ -71,15 +71,15 @@ export function planDay({ stops: ids, startMinute, stayMinutes, brt = true }: Da
       way: 'selfDrive',
       title: 'Rent a car for the day',
       minutes: legs.reduce((s, l) => s + l.driveMinutes, 0),
-      cost: fixed(PRICES.rentalFromPerDay + fuel + parking),
-      breakdown: [`Car from ${naira(PRICES.rentalFromPerDay)} a day`, `About ${naira(fuel)} fuel for ${Math.round(km)} km`, `About ${naira(parking)} parking`],
+      cost: fixed(SELF_DRIVE.pricePerDay + fuel + parking),
+      breakdown: [`Car from ${naira(SELF_DRIVE.pricePerDay)} a day`, `About ${naira(fuel)} fuel for ${Math.round(km)} km`, `About ${naira(parking)} parking`],
     },
     {
       way: 'withDriver',
       title: 'Car with a driver',
       minutes: legs.reduce((s, l) => s + l.driveMinutes - PARK_MINUTES + 2, 0),
-      cost: fixed(PRICES.rentalFromPerDay + PRICES.driverPerDay + fuel + parking),
-      breakdown: [`Car from ${naira(PRICES.rentalFromPerDay)} plus a driver from ${naira(PRICES.driverPerDay)}`, `About ${naira(fuel)} fuel`, 'Dropped at every door, no parking hunt'],
+      cost: fixed(SELF_DRIVE.pricePerDay + SELF_DRIVE.driverPerDay + fuel + parking),
+      breakdown: [`Car from ${naira(SELF_DRIVE.pricePerDay)} plus a driver from ${naira(SELF_DRIVE.driverPerDay)}`, `About ${naira(fuel)} fuel`, 'Dropped at every door, no parking hunt'],
     },
   ];
   for (const x of totals) x.minutes = Math.round(x.minutes);
@@ -110,7 +110,7 @@ function rentVsRide(ride: DayTotal, car: DayTotal, trips: number, carRunning: nu
   const carCost = mid(car.cost);
   const perRide = rideCost / trips;
   const perCarTrip = carRunning / trips;
-  const breakEvenTrips = perRide > perCarTrip ? Math.ceil(PRICES.rentalFromPerDay / (perRide - perCarTrip)) : null;
+  const breakEvenTrips = perRide > perCarTrip ? Math.ceil(SELF_DRIVE.pricePerDay / (perRide - perCarTrip)) : null;
   const saving = round100(Math.abs(rideCost - carCost));
   if (carCost < rideCost) {
     return { winner: 'rent', saving, breakEvenTrips, summary: `Rent. ${trips} ride-hails cost about ${naira(rideCost)}; one car for the day is about ${naira(carCost)}, ${naira(saving)} less.` };

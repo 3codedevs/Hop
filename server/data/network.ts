@@ -45,6 +45,31 @@ export const PLACES: Place[] = [
   p('ikate', 'Ikate', 'Lekki', 3.499, 6.439, 'island'),
   p('ajah', 'Ajah', 'Ajah Roundabout', 3.565, 6.4672, 'island'),
   p('sangotedo', 'Sangotedo', 'Lekki–Epe Expressway', 3.629, 6.47, 'island'),
+  // Wider coverage: more of the mainland, the Badagry axis, Ikorodu Road, and the Lekki–Epe corridor
+  p('ogba', 'Ogba', 'Ogba Road', 3.3389, 6.6249),
+  p('iju', 'Iju', 'Iju-Ishaga', 3.308, 6.662),
+  p('ikeja-gra', 'Ikeja GRA', 'Isaac John', 3.35, 6.583),
+  p('magodo', 'Magodo', 'Magodo Phase 2', 3.39, 6.62),
+  p('ogudu', 'Ogudu', 'Ogudu Road', 3.392, 6.575),
+  p('anthony', 'Anthony', 'Ikorodu Road', 3.37, 6.56),
+  p('ilupeju', 'Ilupeju', 'Town Planning Way', 3.358, 6.553),
+  p('palmgrove', 'Palmgrove', 'Ikorodu Road', 3.371, 6.545),
+  p('bariga', 'Bariga', 'Akoka Road', 3.389, 6.539),
+  p('oworonshoki', 'Oworonshoki', 'Third Mainland Bridge', 3.4, 6.553),
+  p('agric', 'Agric', 'Ikorodu–Mile 12 Road', 3.456, 6.613),
+  p('isolo', 'Isolo', 'Okota Road', 3.32, 6.53),
+  p('ejigbo', 'Ejigbo', 'Ejigbo–Ikotun Road', 3.3, 6.553),
+  p('ikotun', 'Ikotun', 'Ikotun Roundabout', 3.262, 6.55),
+  p('egbeda', 'Egbeda', 'Akowonjo', 3.29, 6.592),
+  p('orile', 'Orile', 'Orile Iganmu', 3.353, 6.484),
+  p('ajegunle', 'Ajegunle', 'Ajeromi', 3.335, 6.458),
+  p('trade-fair', 'Trade Fair', 'Lagos–Badagry Expressway', 3.244, 6.466),
+  p('ojo', 'Ojo', 'Alaba Market, LASU', 3.192, 6.468),
+  p('badagry', 'Badagry', 'Badagry Roundabout', 2.884, 6.418),
+  p('epe', 'Epe', 'Epe Town', 3.983, 6.585),
+  p('oniru', 'Oniru', 'Lekki–Epe Expressway', 3.448, 6.435, 'island'),
+  p('chevron', 'Chevron', 'Lekki', 3.523, 6.44, 'island'),
+  p('awoyaya', 'Awoyaya', 'Ibeju-Lekki', 3.69, 6.475, 'island'),
 ];
 
 export const PLACE_BY_ID = new Map(PLACES.map((x) => [x.id, x]));
@@ -68,13 +93,13 @@ const danfo = (id: string, stops: string[]): Line => ({ id, mode: 'danfo', name:
  * estimates for the demo, labelled as such in the app.
  */
 export const LINES: Line[] = [
-  { id: 'brt-ikorodu', mode: 'brt', name: 'Ikorodu–TBS BRT', stops: ['ikorodu', 'mile12', 'ketu', 'ojota', 'maryland', 'fadeyi', 'yaba', 'costain', 'cms', 'obalende'], every: [8, 15], color: '#FF5A1F' },
+  { id: 'brt-ikorodu', mode: 'brt', name: 'Ikorodu–TBS BRT', stops: ['ikorodu', 'agric', 'mile12', 'ketu', 'ojota', 'maryland', 'anthony', 'palmgrove', 'fadeyi', 'yaba', 'costain', 'cms', 'obalende'], every: [8, 15], color: '#FF5A1F' },
   { id: 'brt-abule-egba', mode: 'brt', name: 'Oshodi–Abule Egba BRT', stops: ['abule-egba', 'iyana-ipaja', 'ikeja-along', 'oshodi'], every: [8, 15], color: '#E8590C' },
-  { id: 'rail-red', mode: 'rail', name: 'Red Line', stops: ['agbado', 'agege', 'ikeja', 'oshodi', 'mushin', 'yaba', 'ebute-metta'], every: [30, 30], color: '#D7263D' },
+  { id: 'rail-red', mode: 'rail', name: 'Red Line', stops: ['agbado', 'iju', 'agege', 'ikeja', 'oshodi', 'mushin', 'yaba', 'ebute-metta'], every: [30, 30], color: '#D7263D' },
   { id: 'rail-blue', mode: 'rail', name: 'Blue Line', stops: ['mile2', 'national-theatre', 'marina'], every: [15, 15], color: '#2563EB' },
-  danfo('d-cms-ajah', ['cms', 'obalende', 'vi', 'lekki-phase-1', 'ikate', 'ajah']),
+  danfo('d-cms-ajah', ['cms', 'obalende', 'vi', 'oniru', 'lekki-phase-1', 'ikate', 'chevron', 'ajah']),
   danfo('d-obalende-ikoyi', ['obalende', 'ikoyi', 'lekki-phase-1']),
-  danfo('d-ajah-sangotedo', ['ajah', 'sangotedo']),
+  danfo('d-ajah-epe', ['ajah', 'sangotedo', 'awoyaya', 'epe']),
   danfo('d-yaba-cms', ['yaba', 'ebute-metta', 'cms']),
   danfo('d-oshodi-obalende', ['oshodi', 'gbagada', 'obalende']),
   danfo('d-oshodi-yaba', ['oshodi', 'mushin', 'surulere', 'yaba']),
@@ -82,7 +107,7 @@ export const LINES: Line[] = [
   danfo('d-ikeja-yaba', ['ikeja', 'maryland', 'fadeyi', 'yaba']),
   danfo('d-berger-yaba', ['berger', 'ojota', 'maryland', 'yaba']),
   danfo('d-berger-ikeja', ['berger', 'ikeja']),
-  danfo('d-ojota-ikorodu', ['ojota', 'ketu', 'mile12', 'ikorodu']),
+  danfo('d-ojota-ikorodu', ['ojota', 'ketu', 'mile12', 'agric', 'ikorodu']),
   danfo('d-yaba-costain', ['yaba', 'surulere', 'costain']),
   danfo('d-yaba-unilag', ['yaba', 'unilag']),
   danfo('d-abule-oshodi', ['abule-egba', 'ikeja-along', 'oshodi']),
@@ -93,6 +118,18 @@ export const LINES: Line[] = [
   danfo('d-mile2-festac', ['mile2', 'festac']),
   danfo('d-mile2-cms', ['mile2', 'national-theatre', 'costain', 'cms']),
   danfo('d-gbagada-ketu', ['gbagada', 'ketu']),
+  danfo('d-ikeja-iju', ['ikeja', 'ogba', 'iju']),
+  danfo('d-oshodi-ikeja-gra', ['oshodi', 'ikeja-gra', 'ikeja']),
+  danfo('d-ketu-berger', ['ketu', 'magodo', 'berger']),
+  danfo('d-ojota-gbagada', ['ojota', 'ogudu', 'gbagada']),
+  danfo('d-oshodi-palmgrove', ['oshodi', 'ilupeju', 'palmgrove']),
+  danfo('d-yaba-gbagada', ['yaba', 'bariga', 'gbagada']),
+  danfo('d-oworo-cms', ['oworonshoki', 'obalende', 'cms']),
+  danfo('d-oshodi-ikotun', ['oshodi', 'isolo', 'ejigbo', 'ikotun']),
+  danfo('d-ikotun-ipaja', ['ikotun', 'egbeda', 'iyana-ipaja']),
+  danfo('d-mile2-badagry', ['mile2', 'trade-fair', 'ojo', 'badagry']),
+  danfo('d-apapa-costain', ['apapa', 'ajegunle', 'orile', 'costain']),
+  danfo('d-ikorodu-epe', ['ikorodu', 'epe']),
 ];
 
 /** Approximate bridge alignments, so routes between the mainland and the Island bend the right way on the map. */
@@ -105,16 +142,23 @@ export const BRIDGES = {
 };
 
 export const PRICES = {
-  /** Pump price used for fuel estimates, ₦ per litre. */
-  petrolPerLitre: 1050,
-  /** Cheapest self-drive car in the demo fleet, ₦ per day. */
-  rentalFromPerDay: 16500,
-  rentalLitresPer100km: 8,
-  /** A driver for the day, on top of the car, ₦ (the cheapest in the demo fleet). */
-  driverPerDay: 11000,
+  /** Lagos pump price used for fuel estimates, ₦ per litre (retail, late 2026). */
+  petrolPerLitre: 1190,
   /** Fixed pickup from the airport with a driver waiting at arrivals, ₦ base plus per km. */
   airportMeetBase: 9000,
   airportMeetPerKm: 350,
   /** Toll and parking ride-hail drivers pass on at the airport, ₦. */
   airportRideExtra: 1500,
+};
+
+/**
+ * Ride-hail fare model, tuned to 2026 Lagos Uber/Bolt prices: about ₦8,000–10,000
+ * for Ikeja to VI at midday and ₦12,000–16,000 in the rush.
+ */
+export const RIDE = {
+  base: 800,
+  perKm: 220,
+  perMinute: 30,
+  /** Extra multiplier at the worst of the rush (surge). */
+  surge: 0.6,
 };

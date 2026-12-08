@@ -32,7 +32,7 @@ export function HeroPlanner({ onJumpToFleet }: HeroPlannerProps) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = customQuery.toLowerCase();
-    if (q.includes('4') || q.includes('stop') || q.includes('rent') || q.includes('day')) setSelectedId('four-stops');
+    if (q.includes('6') || q.includes('stop') || q.includes('rent') || q.includes('day')) setSelectedId('four-stops');
     else if (q.includes('ikeja') || q.includes('marina') || q.includes('fast')) setSelectedId('ikeja-marina');
     else setSelectedId('yaba-lekki');
   };
