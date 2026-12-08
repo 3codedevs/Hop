@@ -82,9 +82,9 @@ function Screen({ step }: { step: number }) {
         </div>
         <ul className="mt-3 divide-y divide-line">
           {[
-            { icon: Bus, name: 'BRT + shuttle', cost: '₦900–1,300', t: '48m', top: true },
-            { icon: Bus, name: 'Danfo via Obalende', cost: '₦700–1,100', t: '56m' },
-            { icon: Navigation, name: 'Ride-hail', cost: '~₦4,500', t: '66m' },
+            { icon: Bus, name: 'BRT, then danfo', cost: '₦900–1,350', t: '1h 44m', top: true },
+            { icon: Navigation, name: 'Ride-hail', cost: '~₦12,900', t: '1h 44m' },
+            { icon: Car, name: 'Self-drive, for the day', cost: '₦48,000', t: '1h 38m' },
           ].map((r) => (
             <li key={r.name} className="flex items-center justify-between py-3">
               <span className="flex items-center gap-2.5 text-[13px]">
@@ -99,27 +99,27 @@ function Screen({ step }: { step: number }) {
             </li>
           ))}
         </ul>
-        <div className="mt-3 rounded-xl bg-go/10 px-3 py-2.5 text-[12px] text-go">Saves ₦3,200 and 18 minutes over ride-hailing</div>
+        <div className="mt-3 rounded-xl bg-go/10 px-3 py-2.5 text-[12px] text-go">About ₦11,700 less than a ride, and just as fast</div>
       </div>
     );
   return (
     <div>
-      <div className="text-[20px] font-semibold tracking-[-0.01em]">Your day: 6 stops</div>
+      <div className="text-[20px] font-semibold tracking-[-0.01em]">Your day: 6 trips</div>
       <div className="mt-3 overflow-hidden rounded-xl">
         <img src="/img/car-accent-2016.jpg" srcSet={srcSet('/img/car-accent-2016.jpg')} sizes="320px" alt="" loading="lazy" decoding="async" className="h-28 w-full object-cover" />
       </div>
       <div className="mt-3 flex items-center justify-between text-[13px]">
         <span className="flex items-center gap-2">
           <Car className="h-4 w-4 text-muted" />
-          Accent · verified, with fuel
+          Accent, with fuel and parking
         </span>
-        <span className="num">₦52,600</span>
+        <span className="num">₦57,500</span>
       </div>
       <div className="mt-2 flex items-center justify-between text-[13px] text-muted">
         <span className="flex items-center gap-2">
           <Navigation className="h-4 w-4" />6 ride-hails
         </span>
-        <span className="num line-through">₦54,000</span>
+        <span className="num line-through">₦64,300</span>
       </div>
       <div className="mt-4 flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-[14px] font-semibold text-paper">
         Book for today <ArrowRight className="h-4 w-4" />

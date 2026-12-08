@@ -17,7 +17,7 @@ const STAYS = [
   { value: '60', label: '1 hour' },
   { value: '120', label: '2 hours' },
 ];
-const MAX_STOPS = 6;
+const MAX_STOPS = 8;
 const mid = (m: Money) => (m.min + m.max) / 2;
 
 /** A day of stops, compared four ways: public transport, ride-hail, a rented car, or a car with a driver. */

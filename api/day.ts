@@ -7,7 +7,7 @@ export function GET(request: Request) {
   const q = new URL(request.url).searchParams;
   const stops = (q.get('stops') ?? '').split(',').filter(Boolean);
   if (stops.length < 2) return badRequest('Add at least two stops.');
-  if (stops.length > 6) return badRequest('A day can have up to six stops.');
+  if (stops.length > 8) return badRequest('A day can have up to eight stops.');
   if (stops.some((id) => !PLACE_BY_ID.has(id))) return badRequest('Choose every stop from the list.');
   if (stops.some((id, i) => i > 0 && id === stops[i - 1])) return badRequest('Two stops in a row are the same place.');
   const start = parseClock(q.get('t') ?? '');
