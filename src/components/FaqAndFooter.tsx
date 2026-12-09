@@ -38,7 +38,7 @@ export function FaqAndFooter() {
       <section id="faq" className="border-t border-line py-20 md:py-36">
         <div className="shell grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Kicker n={6}>Questions</Kicker>
+            <Kicker>Questions</Kicker>
             <h2 className="mt-5 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02] font-normal tracking-[-0.02em]">
               <RevealWords text="What commuters *ask first.*" />
             </h2>

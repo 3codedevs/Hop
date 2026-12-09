@@ -1,23 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Bus, Car, Navigation } from 'lucide-react';
+import { ArrowRight, Bus, CalendarDays, Car, Megaphone, Navigation, Route, User } from 'lucide-react';
 import { RevealWords } from './motion/TextFx';
 import { EASE, srcSet } from '../lib/ui';
 import { Kicker } from './Kicker';
 
 const STEPS = [
   {
-    num: '01',
     title: 'Ask the way you would ask a friend',
     body: 'Type “Yaba to Lekki by 8am, cheapest” or list four stops for your day. Hop turns a messy sentence into a route.',
   },
   {
-    num: '02',
     title: 'See every option, ranked',
     body: 'Cost and time sit side by side. Danfo fares appear as honest ranges, and every estimate is labelled as one.',
   },
   {
-    num: '03',
     title: 'Rent a car when that wins',
     body: 'When a day of errands makes ride-hailing cost more than a car, Hop surfaces a verified self-drive rental.',
   },
@@ -39,11 +36,8 @@ function Step({ step, index, active, onActive }: { step: (typeof STEPS)[number];
         }`}
       >
         <button type="button" onClick={() => onActive(index)} className="w-full text-left">
-          <div className="flex items-baseline gap-4">
-            <span className="font-serif text-[20px] italic text-signal-deep">{step.num}</span>
-            <h3 className="font-serif text-[clamp(1.6rem,2.4vw,2.25rem)] leading-tight font-normal tracking-[-0.015em]">{step.title}</h3>
-          </div>
-          <p className="mt-3 max-w-md pl-9 text-[15px] leading-relaxed text-muted">{step.body}</p>
+          <h3 className="font-serif text-[clamp(1.6rem,2.4vw,2.25rem)] leading-tight font-normal tracking-[-0.015em]">{step.title}</h3>
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">{step.body}</p>
         </button>
         <div className="mt-6 rounded-2xl border border-line bg-paper/60 p-5 lg:hidden" aria-hidden="true">
           <Screen step={index} />
@@ -128,15 +122,36 @@ function Screen({ step }: { step: number }) {
   );
 }
 
+// The phone keeps real proportions (300 x 620) and shrinks as a whole on short screens.
+const PHONE_H = 620;
+const NAV_H = 64;
+
+function usePhoneFit() {
+  const get = () => {
+    const vh = typeof window === 'undefined' ? 900 : window.innerHeight;
+    const scale = Math.min(1, (vh - NAV_H - 40) / PHONE_H);
+    const top = Math.max(NAV_H + 20, NAV_H + (vh - NAV_H - PHONE_H * scale) / 2);
+    return { scale, top };
+  };
+  const [fit, setFit] = useState(get);
+  useEffect(() => {
+    const on = () => setFit(get());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return fit;
+}
+
 export function StickyJourney() {
   const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
+  const fit = usePhoneFit();
 
   return (
     <section id="how" className="py-20 md:py-36">
       <div className="shell">
         <div className="max-w-3xl">
-          <Kicker n={2}>How it works</Kicker>
+          <Kicker>How it works</Kicker>
           <h2 className="mt-5 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02] font-normal tracking-[-0.02em]">
             <RevealWords text="From a guess to *one clear decision.*" />
           </h2>
@@ -153,31 +168,66 @@ export function StickyJourney() {
             </span>
             <ol className="space-y-4 lg:space-y-0 lg:pl-8">
               {STEPS.map((s, i) => (
-                <Step key={s.num} step={s} index={i} active={i === active} onActive={setActive} />
+                <Step key={s.title} step={s} index={i} active={i === active} onActive={setActive} />
               ))}
             </ol>
           </div>
 
           <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-[calc(50vh-300px)]">
-              <div className="mx-auto w-[300px] rounded-[44px] border-[10px] border-ink bg-surface p-5 shadow-[0_40px_80px_-30px_rgb(14_15_12/0.45)]">
-                <div className="mx-auto mb-6 h-6 w-24 rounded-full bg-ink" />
-                <div className="h-[440px]">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={active}
-                      initial={reduce ? false : { opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.45, ease: EASE }}
-                    >
-                      <Screen step={active} />
-                    </motion.div>
-                  </AnimatePresence>
+            <div className="sticky" style={{ top: fit.top, height: PHONE_H * fit.scale }}>
+              <div className="relative mx-auto w-[300px] origin-top" style={{ transform: `scale(${fit.scale})` }}>
+                {/* Side buttons */}
+                <span aria-hidden="true" className="absolute top-[88px] -left-[3px] h-7 w-[3px] rounded-l bg-[#2a2b28]" />
+                <span aria-hidden="true" className="absolute top-[132px] -left-[3px] h-12 w-[3px] rounded-l bg-[#2a2b28]" />
+                <span aria-hidden="true" className="absolute top-[192px] -left-[3px] h-12 w-[3px] rounded-l bg-[#2a2b28]" />
+                <span aria-hidden="true" className="absolute top-[150px] -right-[3px] h-16 w-[3px] rounded-r bg-[#2a2b28]" />
+                {/* Titanium frame, then the black bezel, then the screen */}
+                <div className="rounded-[52px] bg-gradient-to-br from-[#5a5b57] via-[#2b2c29] to-[#4a4b47] p-[3px] shadow-[0_50px_90px_-30px_rgb(14_15_12/0.55),0_20px_40px_-20px_rgb(14_15_12/0.4)]">
+                  <div className="rounded-[49px] bg-black p-[9px]">
+                    <div className="relative overflow-hidden rounded-[40px] bg-surface">
+                      {/* Status bar and Dynamic Island */}
+                      <div aria-hidden="true" className="relative flex h-12 items-center justify-between px-7 pt-1 text-[12px] font-semibold text-ink">
+                        <span className="num">8:00</span>
+                        <span className="absolute top-2.5 left-1/2 h-[22px] w-[84px] -translate-x-1/2 rounded-full bg-black" />
+                        <span className="flex items-center gap-1">
+                          <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx="0.8" /><rect x="4.3" y="4" width="3" height="6" rx="0.8" /><rect x="8.6" y="2" width="3" height="8" rx="0.8" /><rect x="12.9" y="0" width="3" height="10" rx="0.8" /></svg>
+                          <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.5" y="0.5" width="18" height="10" rx="3" stroke="currentColor" opacity="0.4" /><rect x="2" y="2" width="12" height="7" rx="1.8" fill="currentColor" /><rect x="19.5" y="3.5" width="1.8" height="4" rx="0.9" fill="currentColor" opacity="0.4" /></svg>
+                        </span>
+                      </div>
+                      <div className="h-[468px] overflow-hidden px-5 pt-3">
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={active}
+                            initial={reduce ? false : { opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            transition={{ duration: 0.45, ease: EASE }}
+                          >
+                            <Screen step={active} />
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+                      {/* Tab bar */}
+                      <div aria-hidden="true" className="grid h-[52px] grid-cols-4 border-t border-line pt-2 text-[10px]">
+                        {[
+                          { icon: Route, label: 'Plan', on: active < 2 },
+                          { icon: CalendarDays, label: 'My day', on: active === 2 },
+                          { icon: Megaphone, label: 'Reports', on: false },
+                          { icon: User, label: 'You', on: false },
+                        ].map((t) => (
+                          <span key={t.label} className={`flex flex-col items-center gap-1 ${t.on ? 'text-signal-deep' : 'text-muted'}`}>
+                            <t.icon className="h-[18px] w-[18px]" />
+                            {t.label}
+                          </span>
+                        ))}
+                      </div>
+                      {/* Home indicator */}
+                      <div aria-hidden="true" className="flex h-7 items-center justify-center">
+                        <span className="h-[5px] w-28 rounded-full bg-ink/80" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="caption mt-5 text-center text-muted">
-                Step {active + 1} of 3
               </div>
             </div>
           </div>

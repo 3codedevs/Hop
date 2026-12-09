@@ -57,7 +57,7 @@ export function LagosMapSection() {
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <Kicker n={3} dark>
+            <Kicker dark>
               Corridors
             </Kicker>
             <h2 className="mt-5 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02] font-normal tracking-[-0.02em]">

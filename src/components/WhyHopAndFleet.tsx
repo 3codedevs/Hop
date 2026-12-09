@@ -34,7 +34,7 @@ export function WhyHopAndFleet() {
         <div className="shell grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
-              <Kicker n={4}>Why Hop</Kicker>
+              <Kicker>Why Hop</Kicker>
               <h2 className="mt-5 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02] font-normal tracking-[-0.02em]">
                 <RevealWords text="Built for how Lagos *actually moves.*" />
               </h2>
@@ -60,14 +60,11 @@ export function WhyHopAndFleet() {
           <ol className="border-t border-line lg:col-span-7">
             {WHY_HOP.map((item, i) => (
               <Reveal
-                key={item.num}
+                key={item.title}
                 as="li"
                 delay={i * 0.04}
-                className="group grid grid-cols-[3rem_1fr] gap-x-4 border-b border-line py-8 sm:grid-cols-[4rem_1fr] md:py-10"
+                className="group border-b border-line py-8 md:py-10"
               >
-                  <span className="pt-1 font-serif text-[22px] italic text-muted transition-colors duration-300 group-hover:text-signal-deep">
-                    {item.num}
-                  </span>
                   <div>
                     <div className="caption text-muted">{item.label}</div>
                     <h3 className="mt-2 font-serif text-[clamp(1.75rem,2.6vw,2.4rem)] leading-[1.1] font-normal tracking-[-0.015em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-x-1.5">
@@ -84,7 +81,7 @@ export function WhyHopAndFleet() {
       {/* Self-drive */}
       <section id="fleet" className="scroll-mt-16 border-t border-line py-20 md:py-36">
         <div className="shell">
-          <Kicker n={5}>Self-drive</Kicker>
+          <Kicker>Self-drive</Kicker>
           <ScrollFillText
             className="mt-6 max-w-5xl font-serif text-[clamp(2rem,3.8vw,3.5rem)] leading-[1.15] font-normal tracking-[-0.015em]"
             text="A day of errands across Yaba, VI and Lekki can mean six or seven ride-hails. From about six trips, one car for the day can cost less. Hop does that sum for you."
@@ -203,9 +200,8 @@ export function WhyHopAndFleet() {
 
           {/* Remaining cars as rows */}
           <ul className="mt-10 border-t border-line">
-            {others.map((c, i) => (
-              <li key={c.id} className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-line py-5 sm:grid-cols-[3rem_1.4fr_1fr_auto_auto]">
-                <span className="num text-[12px] text-muted">0{i + featured.length + 1}</span>
+            {others.map((c) => (
+              <li key={c.id} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line py-5 sm:grid-cols-[1.4fr_1fr_auto_auto]">
                 <div>
                   <div className="text-[17px] font-medium tracking-[-0.02em]">
                     {c.name} <span className="num text-[12px] text-muted">{c.year}</span>

@@ -68,8 +68,7 @@ export function RushHour() {
       ref={ref}
       id="rush"
       data-tone="dark"
-      className="relative bg-night text-chalk"
-      style={{ height: '440svh' }}
+      className="relative h-[320svh] bg-night text-chalk lg:h-[200svh]"
       aria-label="How the best route from Yaba to Lekki changes through the day"
     >
       <div className="grain sticky top-0 h-[100svh] overflow-hidden">
@@ -86,7 +85,7 @@ export function RushHour() {
           {/* Chapter heading */}
           <div className="flex items-start justify-between gap-6">
             <div>
-              <Kicker n={1} dark>
+              <Kicker dark>
                 Rush hour, Yaba to Lekki Phase 1
               </Kicker>
               <h2 className="mt-4 max-w-xl font-serif text-[clamp(2rem,3.4vw,3rem)] leading-[1.04] font-normal tracking-[-0.02em]">

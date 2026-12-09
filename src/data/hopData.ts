@@ -296,31 +296,26 @@ export const RENTAL_FLEET: RentalCar[] = [
 
 export const WHY_HOP = [
   {
-    num: '01',
     label: 'Time of day',
     title: '7am advice is not 2pm advice.',
     body: 'An hour-by-hour model of Lagos rush hour, so you are not routed into a jam everyone saw coming. Live road traffic plugs in when a provider covers Lagos; until then the demo says plainly that traffic is simulated.',
   },
   {
-    num: '02',
     label: 'Honest fares',
     title: 'Danfo prices shown as real ranges.',
     body: 'Unscheduled buses have no fixed ticket. Hop shows a range like ₦300 to ₦600 and marks every estimate as one.',
   },
   {
-    num: '03',
     label: 'Ride or rent',
     title: 'One car can beat five rides.',
     body: 'A day of errands adds up ride by ride. Hop does the sum for your stops and tells you when a self-drive car, or a car with a driver, costs less.',
   },
   {
-    num: '04',
     label: 'Live reports',
     title: 'One tap flags a ghost bus.',
     body: 'Commuters report delays, closures and buses that never came, so routes on that corridor can warn the next person.',
   },
   {
-    num: '05',
     label: 'Split costs',
     title: 'Share the car, split the fare.',
     body: 'Going to VI or Lekki with friends? Split a rental or a shared ride in the app, so nobody chases transfers later.',

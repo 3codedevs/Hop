@@ -127,14 +127,13 @@ export function Navbar() {
             className="border-b border-line bg-paper lg:hidden"
           >
             <ul className="shell flex flex-col py-3">
-              {LINKS.map((l, i) => (
+              {LINKS.map((l) => (
                 <li key={l.id} className="border-b border-line last:border-0">
                   <button
                     type="button"
                     onClick={() => go(l.id)}
-                    className="flex w-full items-baseline gap-4 py-4 text-left font-serif text-[28px] font-normal"
+                    className="flex w-full py-4 text-left font-serif text-[28px] font-normal"
                   >
-                    <span className="num text-xs text-muted">0{i + 1}</span>
                     {l.label}
                   </button>
                 </li>
