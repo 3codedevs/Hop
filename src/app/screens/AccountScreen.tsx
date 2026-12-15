@@ -3,6 +3,7 @@ import { Bell, CarFront, Check, ChevronRight, CreditCard, Info, Languages, Layou
 import { Link } from '../../components/Link';
 import { usePlaces } from '../api';
 import { CardsDialog, LanguageDialog, ListCarDialog, NotificationsDialog, PayoutDialog, VerifyDialog } from '../features/AccountDialogs';
+import { AccountSignIn } from '../features/AccountSignIn';
 import { OwnerRequests } from '../features/OwnerRequests';
 import { SavedPlaceRows } from '../features/SavedPlaces';
 import { naira } from '../format';
@@ -44,6 +45,8 @@ export function AccountScreen() {
           <p className="text-[14px] text-muted">Demo account · Yaba, Lagos · No password needed</p>
         </div>
       </div>
+
+      <AccountSignIn />
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-4">
