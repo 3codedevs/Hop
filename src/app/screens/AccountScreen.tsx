@@ -8,6 +8,7 @@ import { OwnerRequests } from '../features/OwnerRequests';
 import { PrivacyRows } from '../features/Privacy';
 import { SavedPlaceRows } from '../features/SavedPlaces';
 import { naira } from '../format';
+import { useIdentity } from '../identity';
 import { LANGS } from '../i18n';
 import { resetDemo, roleStore, themeStore, toast, useBookings, useCards, useLang, useListings, useNotify, usePayout, useRole, useThemePref, useVerification, type ThemePref } from '../store';
 
@@ -20,6 +21,7 @@ const THEMES: { id: ThemePref; label: string; icon: typeof Sun }[] = [
 ];
 
 export function AccountScreen() {
+  const me = useIdentity();
   const admin = useRole() === 'admin';
   const theme = useThemePref();
   const { data: places = [] } = usePlaces();
@@ -40,10 +42,10 @@ export function AccountScreen() {
   return (
     <div className="shell max-w-3xl py-7 lg:py-10">
       <div className="flex items-center gap-4">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-signal font-serif text-[28px] text-[#0E0F0C]">A</span>
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-signal font-serif text-[28px] text-[#0E0F0C]">{me.initial}</span>
         <div>
-          <h1 className="font-serif text-[32px] leading-tight font-normal">Ada Okafor</h1>
-          <p className="text-[14px] text-muted">Demo account · Yaba, Lagos · No password needed</p>
+          <h1 className="font-serif text-[32px] leading-tight font-normal">{me.fullName}</h1>
+          <p className="text-[14px] text-muted">{me.signedIn ? me.email : 'Demo account · Yaba, Lagos · No password needed'}</p>
         </div>
       </div>
 
@@ -100,7 +102,7 @@ export function AccountScreen() {
                     {l.name} <span className="num text-muted">{l.year}</span>
                     <span className="block text-[13px] text-muted"><span className="num">{naira(l.pricePerDay)}</span> a day · {l.days.join(', ')}</span>
                   </span>
-                  <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${l.status === 'Live' ? 'bg-go/12 text-go' : l.status === 'Declined' ? 'bg-signal/12 text-signal-deep' : 'bg-ink/6 text-muted'}`}>{l.status}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-[13px] font-medium ${l.status === 'Live' ? 'bg-go/12 text-go' : l.status === 'Declined' ? 'bg-signal/12 text-signal-deep' : 'bg-ink/6 text-muted'}`}>{l.status}</span>
                 </li>
               ))}
             </ul>
@@ -148,24 +150,32 @@ export function AccountScreen() {
           <span className="flex items-center gap-2"><Info className="h-4 w-4" aria-hidden="true" /> About Hop</span>
           <ChevronRight className="h-4 w-4 text-muted" />
         </Link>
-        <button
-          type="button"
-          onClick={() => {
-            resetDemo();
-            toast('Demo data reset.');
-          }}
-          className="flex min-h-14 w-full items-center gap-2 rounded-2xl px-4 text-left text-[15px] text-signal-deep hover:bg-ink/4"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset demo data
-        </button>
       </Section>
 
       <Section title="Privacy">
         <PrivacyRows />
       </Section>
 
-      <section className="mt-8">
-        <h2 className="caption px-1 text-muted">Hop staff</h2>
+      <details className="group mt-8" open={admin}>
+        <summary className="caption flex min-h-11 cursor-pointer list-none items-center justify-between px-1 text-muted [&::-webkit-details-marker]:hidden">
+          <span>Demo tools</span>
+          <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden="true" />
+        </summary>
+        {!me.signedIn && (
+          <div className="mt-2 overflow-hidden rounded-[20px] bg-surface ring-1 ring-line">
+            <button
+              type="button"
+              onClick={() => {
+                resetDemo();
+                toast('Demo data reset.');
+              }}
+              className="flex min-h-14 w-full items-center gap-2 px-4 text-left text-[15px] text-signal-deep hover:bg-ink/4"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset demo data
+            </button>
+          </div>
+        )}
+        <h2 className="caption mt-4 px-1 text-muted">Hop staff</h2>
         <label className="mt-2 flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-[20px] bg-surface px-4 ring-1 ring-line">
           <span className="flex items-center gap-2 text-[15px]">
             <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Staff view <span className="text-[13px] text-muted">· demo only</span>
@@ -194,7 +204,7 @@ export function AccountScreen() {
             </Link>
           </>
         )}
-      </section>
+      </details>
 
       <VerifyDialog open={open === 'verify'} onClose={close} />
       <ListCarDialog open={open === 'list'} onClose={close} />
@@ -234,7 +244,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-surface p-4 ring-1 ring-line">
-      <div className="text-[12px] text-muted">{label}</div>
+      <div className="text-[13px] text-muted">{label}</div>
       <div className="num mt-1 text-[24px] font-light tracking-[-0.02em]">{value}</div>
     </div>
   );

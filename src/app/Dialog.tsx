@@ -89,7 +89,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
     <label className="mt-4 block first:mt-0">
       <span className="text-[13px] font-medium">{label}</span>
       <div className="mt-1.5">{children}</div>
-      {error ? <span className="mt-1 block text-[13px] text-signal-deep">{error}</span> : hint && <span className="mt-1 block text-[12.5px] text-muted">{hint}</span>}
+      {error ? <span className="mt-1 block text-[13px] text-signal-deep">{error}</span> : hint && <span className="mt-1 block text-[13.5px] text-muted">{hint}</span>}
     </label>
   );
 }
@@ -123,5 +123,5 @@ export function PrimaryButton({ children, onClick, disabled, type = 'button', to
 }
 
 export function DemoNote({ children }: { children: ReactNode }) {
-  return <p className="mt-4 rounded-2xl bg-ink/5 px-4 py-3 text-[12.5px] leading-relaxed text-muted">{children}</p>;
+  return <p className="mt-4 rounded-2xl bg-ink/5 px-4 py-3 text-[13.5px] leading-relaxed text-muted">{children}</p>;
 }

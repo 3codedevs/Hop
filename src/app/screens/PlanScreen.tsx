@@ -76,7 +76,7 @@ export function PlanScreen({ params }: { params: URLSearchParams }) {
               <h1 className="truncate font-serif text-[22px] leading-tight font-normal">
                 {data.from.name} <span className="text-muted italic">to</span> {data.to.name}
               </h1>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px]">
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px]">
                 <span className="num rounded-full bg-ink/6 px-2.5 py-1">Leave {data.departAt}</span>
                 <span className="num rounded-full bg-ink/6 px-2.5 py-1">{data.distanceKm} km</span>
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ${TRAFFIC_TONE[data.traffic.level]}`}>
@@ -120,7 +120,7 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
       <Link to={planPath({ ...query, opt: pick.id })} className="group block rounded-[22px] bg-night p-5 text-[#EDEBE6]" aria-live="polite">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13px] text-[#EDEBE6]/60">{query.prefer === 'best' ? 'Hop’s pick' : `${PREFS.find((x) => x.id === query.prefer)?.label} way`}</span>
-          {saving > 0 && <span className="rounded-full bg-[#3CC08A]/20 px-2.5 py-1 text-[12px] font-medium text-[#6EE0AE]">Saves {naira(saving)} over a ride</span>}
+          {saving > 0 && <span className="rounded-full bg-[#3CC08A]/20 px-2.5 py-1 text-[13px] font-medium text-[#6EE0AE]">Saves {naira(saving)} over a ride</span>}
         </div>
         <div className="mt-1 font-serif text-[24px] leading-tight">{plan.headline}</div>
         <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -161,7 +161,7 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
       <label className="mt-3 flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
         <span>
           <span className="block text-[14px] font-medium">I have a Cowry card</span>
-          <span className="block text-[12.5px] text-muted">{cowry ? 'BRT buses only take Cowry, not cash.' : 'BRT is left out, since it doesn’t take cash.'}</span>
+          <span className="block text-[13.5px] text-muted">{cowry ? 'BRT buses only take Cowry, not cash.' : 'BRT is left out, since it doesn’t take cash.'}</span>
         </span>
         <input
           type="checkbox"
@@ -184,7 +184,7 @@ function Options({ plan, query }: { plan: PlanResponse; query: TripQuery }) {
         ))}
       </ol>
 
-      <p className="mt-5 text-[12px] leading-relaxed text-muted">
+      <p className="mt-5 text-[13px] leading-relaxed text-muted">
         Fares are estimates. Lagos has no published BRT or danfo timetable, so bus and train times are estimates for the hour you leave.{' '}
         {plan.traffic.source === 'simulated'
           ? 'Road traffic is simulated for the demo.'
@@ -205,7 +205,7 @@ export function ModeStrip({ legs }: { legs: Leg[] }) {
         return (
           <span key={i} className="flex items-center gap-1">
             {i > 0 && <ChevronRight className="h-3 w-3 text-muted" aria-hidden="true" />}
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[#0E0F0C] px-2.5 text-[12px] font-medium text-[#EDEBE6] ring-1 ring-white/10">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[#0E0F0C] px-2.5 text-[13px] font-medium text-[#EDEBE6] ring-1 ring-white/10">
               <meta.icon className="h-3.5 w-3.5" style={{ color: l.mode === 'rail' && l.color ? '#FFFFFF' : meta.color }} aria-hidden="true" />
               {l.mode === 'rail' && l.instruction.includes('Line') ? l.instruction.split(' train')[0] : meta.label}
             </span>
@@ -268,7 +268,7 @@ function TripDetails({ plan, option }: { plan: PlanResponse; option: TripOption 
         <Flag className="h-4 w-4" aria-hidden="true" /> Report a jam, flood or missing bus
       </button>
       <ReportDialog open={reporting} onClose={() => setReporting(false)} suggest={onRoute} />
-      <p className="mt-3 text-[12px] leading-relaxed text-muted">
+      <p className="mt-3 text-[13px] leading-relaxed text-muted">
         Fares are estimates and can change with fuel prices and demand. Ask the conductor before you board a danfo.
       </p>
     </div>
@@ -315,7 +315,7 @@ async function share(plan: PlanResponse) {
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[12px] text-muted">{label}</div>
+      <div className="text-[13px] text-muted">{label}</div>
       <div className="num mt-0.5 text-[16px] font-medium whitespace-nowrap sm:text-[17px]">{value}</div>
     </div>
   );
@@ -351,7 +351,7 @@ function LegRow({ leg }: { leg: Leg }) {
       <div className="py-4">
         <div className="text-[15px] font-medium">{leg.instruction}</div>
         {leg.ownLane && (
-          <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-signal/12 px-2 py-0.5 text-[12px] font-medium text-signal-deep">
+          <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-signal/12 px-2 py-0.5 text-[13px] font-medium text-signal-deep">
             BRT-only lane · danfos and cars can’t use it
           </span>
         )}

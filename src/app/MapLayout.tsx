@@ -21,6 +21,8 @@ interface Props {
   footer?: ReactNode;
   children: ReactNode;
   initialSnap?: Snap;
+  /** How much of the screen the sheet takes at its middle stop. Default 0.52. */
+  halfRatio?: number;
   /** Change this to scroll the content back to the top (e.g. a new screen). */
   resetKey?: string;
 }
@@ -30,7 +32,7 @@ interface Props {
  * bottom sheet you can drag between peek, half and full. Desktop: a floating
  * panel on the left over a full-bleed map.
  */
-export function MapLayout({ map, header, footer, children, initialSnap = 'half', resetKey }: Props) {
+export function MapLayout({ map, header, footer, children, initialSnap = 'half', halfRatio = 0.52, resetKey }: Props) {
   const desktop = useDesktop();
   const boxRef = useRef<HTMLDivElement>(null);
   const [boxH, setBoxH] = useState(0);
@@ -47,7 +49,7 @@ export function MapLayout({ map, header, footer, children, initialSnap = 'half',
   const [settled, setSettled] = useState<number | null>(null);
   const padding: MapPadding = desktop
     ? { top: 40, right: 60, bottom: 40, left: PANEL + 56 }
-    : { top: 70, right: 24, bottom: (settled ?? boxH * 0.5) + 16, left: 24 };
+    : { top: 70, right: 24, bottom: (settled ?? boxH * halfRatio) + 16, left: 24 };
 
   return (
     <div ref={boxRef} className="relative h-[calc(100svh-3.5rem-4.5rem-env(safe-area-inset-bottom))] overflow-hidden lg:h-[calc(100svh-3.5rem)]">
@@ -60,7 +62,7 @@ export function MapLayout({ map, header, footer, children, initialSnap = 'half',
         </aside>
       ) : (
         boxH > 0 && (
-          <Sheet boxH={boxH} initial={initialSnap} header={header} footer={footer} onSettle={setSettled} resetKey={resetKey}>
+          <Sheet boxH={boxH} initial={initialSnap} halfRatio={halfRatio} header={header} footer={footer} onSettle={setSettled} resetKey={resetKey}>
             {children}
           </Sheet>
         )
@@ -81,9 +83,9 @@ function Scroller({ children, className, resetKey }: { children: ReactNode; clas
   );
 }
 
-function Sheet({ boxH, initial, header, footer, children, onSettle, resetKey }: { boxH: number; initial: Snap; header?: ReactNode; footer?: ReactNode; children: ReactNode; onSettle: (h: number) => void; resetKey?: string }) {
+function Sheet({ boxH, initial, halfRatio, header, footer, children, onSettle, resetKey }: { boxH: number; initial: Snap; halfRatio: number; header?: ReactNode; footer?: ReactNode; children: ReactNode; onSettle: (h: number) => void; resetKey?: string }) {
   const reduce = useReducedMotion();
-  const snaps: Record<Snap, number> = { peek: Math.min(200, boxH * 0.32), half: Math.round(boxH * 0.52), full: boxH - 8 };
+  const snaps: Record<Snap, number> = { peek: Math.min(200, boxH * 0.32), half: Math.round(boxH * halfRatio), full: boxH - 8 };
   const order: Snap[] = ['peek', 'half', 'full'];
   const [snap, setSnap] = useState<Snap>(initial);
   const height = useMotionValue(snaps[initial]);

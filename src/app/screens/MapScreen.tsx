@@ -54,7 +54,7 @@ export function MapScreen() {
             aria-valuetext={time}
             className="hop-range hop-range-light mt-4 w-full"
           />
-          <div className="mt-1 flex justify-between text-[11px] text-muted">
+          <div className="mt-1 flex justify-between text-[12px] text-muted">
             <span>05:00</span>
             <span>Morning rush</span>
             <span>Midday</span>

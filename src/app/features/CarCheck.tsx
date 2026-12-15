@@ -174,7 +174,7 @@ function Slot({ label, photo, onPhoto }: { label: string; photo?: CheckPhoto; on
           </span>
         )}
       </button>
-      {error && <span className="mt-1 block text-[12px] text-signal-deep">{error}</span>}
+      {error && <span className="mt-1 block text-[13px] text-signal-deep">{error}</span>}
       <input
         ref={input}
         type="file"

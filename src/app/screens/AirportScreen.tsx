@@ -63,7 +63,7 @@ export function AirportScreen({ params }: { params: URLSearchParams }) {
           <button type="button" onClick={() => setPicking(true)} className="flex min-h-16 w-full items-center gap-4 px-5 text-left">
             <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full bg-signal" />
             <span className="min-w-0">
-              <span className="block text-[12px] text-muted">Going to</span>
+              <span className="block text-[13px] text-muted">Going to</span>
               <span className={`block truncate text-[17px] ${dest ? 'font-medium' : 'text-muted'}`}>{dest?.name ?? 'Choose where you’re going'}</span>
             </span>
           </button>
@@ -71,7 +71,7 @@ export function AirportScreen({ params }: { params: URLSearchParams }) {
 
         <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-2">
           <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-            <span className="text-[12px] text-muted">Your flight lands</span>
+            <span className="text-[13px] text-muted">Your flight lands</span>
             <input type="time" value={land} onChange={(e) => e.target.value && setLand(e.target.value)} className="num bg-transparent text-[15px] font-medium outline-none" />
           </label>
           <div className="flex gap-1.5" role="group" aria-label="Flight type">
@@ -128,7 +128,7 @@ function AirportResult({ data }: { data: AirportResponse }) {
         ))}
       </ul>
 
-      <p className="mt-5 text-[12px] leading-relaxed text-muted">
+      <p className="mt-5 text-[13px] leading-relaxed text-muted">
         Times start when you’re through arrivals. Fares and the airport toll are estimates, the driver booking is a demo, and road traffic is simulated.
       </p>
     </div>

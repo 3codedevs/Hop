@@ -83,9 +83,9 @@ export function TripsScreen() {
                       <div className="mt-1 text-[17px] font-semibold">{b.carName}</div>
                     </div>
                     {b.status === 'requested' ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/6 px-2.5 py-1 text-[12px] font-medium"><LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> Waiting for {b.owner.split(' ')[0]}</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/6 px-2.5 py-1 text-[13px] font-medium"><LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" /> Waiting for {b.owner.split(' ')[0]}</span>
                     ) : (
-                      <span className="rounded-full bg-go/12 px-2.5 py-1 text-[12px] font-medium text-go">Confirmed</span>
+                      <span className="rounded-full bg-go/12 px-2.5 py-1 text-[13px] font-medium text-go">Confirmed</span>
                     )}
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-3 text-[14px] sm:grid-cols-4">
@@ -138,7 +138,7 @@ export function TripsScreen() {
                         </span>
                         <span className="shrink-0 text-right">
                           <span className="num block text-[15px]">{duration(d.minutes)}</span>
-                          {d.savedMinutes > 0 && <span className="block text-[12px] text-go">Saved {d.savedMinutes} min</span>}
+                          {d.savedMinutes > 0 && <span className="block text-[13px] text-go">Saved {d.savedMinutes} min</span>}
                         </span>
                       </li>
                     ))}
@@ -258,7 +258,7 @@ export function TripsScreen() {
 function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[12px] text-muted">{label}</dt>
+      <dt className="text-[13px] text-muted">{label}</dt>
       <dd className="mt-0.5">{value}</dd>
     </div>
   );

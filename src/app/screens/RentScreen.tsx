@@ -98,8 +98,8 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
               <div className="relative aspect-[16/10] overflow-hidden">
                 <CarPhoto car={car} className="transition-transform duration-500 group-hover:scale-[1.03]" />
                 <span className="absolute top-3 left-3 flex gap-1.5">
-                  <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-medium">{car.source}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-medium text-go">
+                  <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[13px] font-medium">{car.source}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[13px] font-medium text-go">
                     <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Insured
                   </span>
                 </span>
@@ -121,7 +121,7 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
                   </span>
                   <span className="text-right">
                     <span className="num block text-[18px] font-semibold">{naira(car.pricePerDay + (withDriver ? car.driverPerDay : 0))}</span>
-                    <span className="block text-[12px] text-muted">a day{withDriver ? ' with driver' : ''}</span>
+                    <span className="block text-[13px] text-muted">a day{withDriver ? ' with driver' : ''}</span>
                   </span>
                 </div>
               </div>

@@ -59,7 +59,7 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
           <div className="aspect-[16/10] overflow-hidden rounded-[24px] ring-1 ring-line">
             <CarPhoto car={car} />
           </div>
-          {car.photoCredit && <p className="mt-2 text-[12px] text-muted">Photo: {car.photoCredit}</p>}
+          {car.photoCredit && <p className="mt-2 text-[13px] text-muted">Photo: {car.photoCredit}</p>}
           <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="caption text-muted">{car.source} · {car.owner}</p>
@@ -192,7 +192,7 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-line bg-paper/96 px-5 py-3 backdrop-blur lg:hidden">
         <div>
           <div className="num text-[18px] font-semibold">{naira(dueNow)}</div>
-          <div className="text-[12px] text-muted">due when you book · deposit refunded</div>
+          <div className="text-[13px] text-muted">due when you book · deposit refunded</div>
         </div>
         <button type="button" onClick={() => setOpen('book')} className="hop-press inline-flex h-12 items-center rounded-full bg-signal px-6 text-[15px] font-semibold text-[#0E0F0C]">
           Book

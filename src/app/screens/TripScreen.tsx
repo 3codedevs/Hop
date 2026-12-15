@@ -337,7 +337,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
                   <div className="min-w-0">
                     <div className="font-serif text-[22px] leading-tight">{leg.instruction}</div>
                     {leg.detail && <div className="mt-1 text-[13px] leading-snug text-[#EDEBE6]/65">{leg.detail}</div>}
-                    {leg.ownLane && <div className="mt-2 inline-flex rounded-full bg-[#FF5A1F]/20 px-2 py-0.5 text-[12px] font-medium text-[#FF8A5B]">BRT-only lane · no danfos or cars</div>}
+                    {leg.ownLane && <div className="mt-2 inline-flex rounded-full bg-[#FF5A1F]/20 px-2 py-0.5 text-[13px] font-medium text-[#FF8A5B]">BRT-only lane · no danfos or cars</div>}
                   </div>
                 </div>
                 {nextLeg && (
@@ -379,7 +379,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
             {track.legs.map((l, i) => (
               <li key={`${i}-${l.instruction}`} className={`flex items-center gap-3 rounded-xl px-2 py-2 ${i === legIndex && !arrived ? 'bg-ink/5' : ''}`}>
                 <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${i < legIndex || arrived ? 'bg-go text-white' : 'ring-1 ring-line'}`}>
-                  {i < legIndex || arrived ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : <span className="num text-[11px] text-muted">{i + 1}</span>}
+                  {i < legIndex || arrived ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : <span className="num text-[12px] text-muted">{i + 1}</span>}
                 </span>
                 <span className={`min-w-0 flex-1 text-[14px] ${i < legIndex || arrived ? 'text-muted line-through' : ''}`}>{l.instruction}</span>
                 <span className="num shrink-0 text-[13px] text-muted">{duration(Math.max(1, Math.round(l.minutes)))}</span>
@@ -387,7 +387,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
             ))}
           </ol>
 
-          <p className="mt-5 text-[12px] leading-relaxed text-muted">
+          <p className="mt-5 text-[13px] leading-relaxed text-muted">
             Demo drive: the trip plays back at {speed}× speed from {plan.departAt}, with simulated traffic. A jam appears on the road ahead to show how Hop reroutes you. On a real trip, Hop would follow your phone’s location. With the home-safe check on, the clock keeps running after you arrive so you can see what happens if you don’t tap “I’m home”.
           </p>
           <button type="button" onClick={() => navigate(back)} className="mt-2 -ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[14px] text-muted hover:text-ink">

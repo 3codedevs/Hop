@@ -13,7 +13,7 @@
   --color-ink: #0E0F0C;
   --color-paper: #F3F1EC;
   --color-surface: #FFFFFF;
-  --color-muted: #6B6B65;
+  --color-muted: #5E5E58;
   --color-line: rgb(14 15 12 / 0.12);
   --color-signal: #FF5A1F;
   --color-signal-deep: #C93C0A;
@@ -219,7 +219,7 @@ input[type="range"].hop-range::-moz-range-thumb {
   --color-paper: #121211;
   --color-surface: #1C1C1A;
   --color-ink: #ECEAE4;
-  --color-muted: #9E9B93;
+  --color-muted: #ABA8A0;
   --color-line: rgb(255 255 255 / 0.1);
   --color-night: #262522;
   --color-signal-deep: #FF7A45;

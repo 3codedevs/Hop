@@ -61,7 +61,7 @@ export function AdminScreen() {
               <span className="block text-[13px] text-muted">
                 {l.kind} · {name(l.placeId)} · <span className="num">{naira(l.pricePerDay)}</span> a day · {l.days.join(', ')} · {ago(l.on)}
               </span>
-              <span className={`mt-1 inline-block text-[12px] ${verify.status === 'verified' ? 'text-go' : 'text-signal-deep'}`}>
+              <span className={`mt-1 inline-block text-[13px] ${verify.status === 'verified' ? 'text-go' : 'text-signal-deep'}`}>
                 Owner ID {verify.status === 'verified' ? 'verified' : 'not verified yet'}
               </span>
             </span>
@@ -139,7 +139,7 @@ function Section({ title, empty, count, children }: { title: string; empty: stri
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-surface p-4 ring-1 ring-line">
-      <div className="text-[12px] text-muted">{label}</div>
+      <div className="text-[13px] text-muted">{label}</div>
       <div className="num mt-1 text-[24px] font-light tracking-[-0.02em]">{value}</div>
     </div>
   );

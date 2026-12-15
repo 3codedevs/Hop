@@ -30,7 +30,7 @@ export function OwnerRequests() {
   return (
     <div className="mt-4 border-t border-line pt-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[15px] font-semibold">Requests to rent {pending.length > 0 && <span className="num ml-1 rounded-full bg-signal px-2 py-0.5 text-[12px] text-[#0E0F0C]">{pending.length}</span>}</h3>
+        <h3 className="text-[15px] font-semibold">Requests to rent {pending.length > 0 && <span className="num ml-1 rounded-full bg-signal px-2 py-0.5 text-[13px] text-[#0E0F0C]">{pending.length}</span>}</h3>
         <button type="button" onClick={another} className="inline-flex min-h-11 items-center text-[13px] text-muted hover:text-ink">Get a request (demo)</button>
       </div>
       {requests.length === 0 && <p className="mt-1 text-[14px] text-muted">When someone wants your car, you’ll get a notification and see it here. You choose yes or no.</p>}
@@ -46,9 +46,9 @@ export function OwnerRequests() {
                   <div className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold">
                     {r.renter.name}
                     {r.renter.verified ? (
-                      <span className="inline-flex items-center gap-1 text-[12px] font-medium text-go"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> ID and licence checked</span>
+                      <span className="inline-flex items-center gap-1 text-[13px] font-medium text-go"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> ID and licence checked</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[12px] font-medium text-signal-deep"><CircleAlert className="h-3.5 w-3.5" aria-hidden="true" /> Not verified yet</span>
+                      <span className="inline-flex items-center gap-1 text-[13px] font-medium text-signal-deep"><CircleAlert className="h-3.5 w-3.5" aria-hidden="true" /> Not verified yet</span>
                     )}
                   </div>
                   <div className="text-[13px] text-muted">
@@ -90,7 +90,7 @@ export function OwnerRequests() {
               {r.status === 'declined' && <p className="mt-2 text-[13px] text-muted">Declined</p>}
               {r.status === 'accepted' && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-go/12 px-2.5 py-1 text-[12px] font-medium text-go">
+                  <span className="rounded-full bg-go/12 px-2.5 py-1 text-[13px] font-medium text-go">
                     {check?.outcome ? (check.outcome.kind === 'clean' ? 'Returned clean' : 'Damage reported') : check?.backDone ? 'Returned · check the photos' : check?.pickupDone ? 'Out with the renter' : 'Accepted'}
                   </span>
                   <button type="button" onClick={() => setChecking(r)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[14px] font-medium hover:border-ink/40">

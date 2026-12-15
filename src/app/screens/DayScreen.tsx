@@ -89,7 +89,7 @@ export function DayScreen({ params }: { params: URLSearchParams }) {
                     className={`h-3 w-3 shrink-0 rounded-full ${i === 0 ? 'border-[3px] border-ink' : last ? 'bg-signal' : 'border-[3px] border-signal'}`}
                   />
                   <span className="min-w-0">
-                    <span className="block text-[12px] text-muted">{i === 0 ? 'Start' : last ? 'Last stop' : `Stop ${i}`}</span>
+                    <span className="block text-[13px] text-muted">{i === 0 ? 'Start' : last ? 'Last stop' : `Stop ${i}`}</span>
                     <span className={`block truncate text-[16px] ${place ? 'font-medium' : 'text-muted'}`}>{place?.name ?? 'Choose a place'}</span>
                   </span>
                 </button>
@@ -110,11 +110,11 @@ export function DayScreen({ params }: { params: URLSearchParams }) {
 
         <div className="mt-2 grid grid-cols-2 gap-2">
           <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-            <span className="text-[12px] text-muted">Start at</span>
+            <span className="text-[13px] text-muted">Start at</span>
             <input type="time" value={t} onChange={(e) => e.target.value && setT(e.target.value)} className="num bg-transparent text-[15px] font-medium outline-none" />
           </label>
           <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-            <span className="text-[12px] text-muted">At each stop</span>
+            <span className="text-[13px] text-muted">At each stop</span>
             <select value={stay} onChange={(e) => setStay(e.target.value)} className="w-full appearance-none bg-transparent text-[15px] font-medium outline-none">
               {STAYS.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
@@ -200,7 +200,7 @@ function DayResult({ day, people }: { day: DayResponse; people: number }) {
       <section className="mt-3 rounded-[20px] bg-surface p-5 ring-1 ring-line">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[15px] font-semibold">Ride or rent?</h2>
-          <span className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${rv.winner === 'rent' ? 'bg-go/15 text-go' : 'bg-ink/6'}`}>
+          <span className={`rounded-full px-2.5 py-1 text-[13px] font-medium ${rv.winner === 'rent' ? 'bg-go/15 text-go' : 'bg-ink/6'}`}>
             {rv.winner === 'rent' ? `Renting saves ${naira(rv.saving)}` : `Rides save ${naira(rv.saving)}`}
           </span>
         </div>
@@ -241,7 +241,7 @@ function DayResult({ day, people }: { day: DayResponse; people: number }) {
         ))}
       </ol>
 
-      <p className="mt-5 text-[12px] leading-relaxed text-muted">
+      <p className="mt-5 text-[13px] leading-relaxed text-muted">
         Each trip is planned for the hour you’d be on it, leaving each stop after your time there. Fares, fuel and parking are estimates for {day.km} km, and road traffic is
         simulated for the demo.
       </p>
@@ -255,7 +255,7 @@ function TotalRow({ total, pick, cheapest }: { total: DayTotal; pick: boolean; c
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[15px] font-medium">{total.title}</div>
-          <div className="mt-0.5 text-[12.5px] text-muted">
+          <div className="mt-0.5 text-[13.5px] text-muted">
             {pick && <span className="mr-2 font-medium text-ink">Hop’s pick</span>}
             {cheapest && <span className="mr-2 font-medium text-go">Cheapest</span>}
             {total.breakdown.join(' · ')}
@@ -333,11 +333,11 @@ function Split({ day, people }: { day: DayResponse; people: number }) {
           <li key={r.way} className="flex items-baseline justify-between gap-3 py-2">
             <span>
               <span className="font-medium">{r.title}</span>
-              <span className="block text-[12.5px] text-muted">{unit(r)} · {duration(r.minutes)}</span>
+              <span className="block text-[13.5px] text-muted">{unit(r)} · {duration(r.minutes)}</span>
             </span>
             <span className="num shrink-0 text-right">
               <span className="block font-semibold">{naira(r.each)}</span>
-              <span className="block text-[12px] text-muted">each</span>
+              <span className="block text-[13px] text-muted">each</span>
             </span>
           </li>
         ))}

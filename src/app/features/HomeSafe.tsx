@@ -118,7 +118,7 @@ export function HomeSafeCard({ check, now, clock, onHome, onPause, onResume, onO
     >
       <div className="flex items-center gap-2 text-[13px] font-semibold text-muted">
         <ShieldCheck className="h-4 w-4 text-go" aria-hidden="true" /> Home-safe check
-        {s === 'paused' && <span className="rounded-full bg-ink/8 px-2 py-0.5 text-[12px] font-medium">Paused</span>}
+        {s === 'paused' && <span className="rounded-full bg-ink/8 px-2 py-0.5 text-[13px] font-medium">Paused</span>}
       </div>
 
       {s === 'watching' && (
@@ -202,7 +202,7 @@ export function HomeSafeCard({ check, now, clock, onHome, onPause, onResume, onO
 function Message({ to, text }: { to: string; text: string }) {
   return (
     <figure className="mt-3 rounded-2xl bg-ink/5 p-4">
-      <figcaption className="flex items-center justify-between gap-2 text-[12px] text-muted">
+      <figcaption className="flex items-center justify-between gap-2 text-[13px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" /> SMS to {to}
         </span>

@@ -98,7 +98,7 @@ export function DriverScreen() {
           <button key={k} type="button" onClick={() => setPicking(k)} className="flex min-h-15 w-full items-center gap-4 px-5 text-left hover:bg-ink/3">
             <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${k === 'from' ? 'border-[3px] border-ink' : 'bg-signal'}`} />
             <span>
-              <span className="block text-[12px] text-muted">{k === 'from' ? 'Pick me up at' : 'Take me to'}</span>
+              <span className="block text-[13px] text-muted">{k === 'from' ? 'Pick me up at' : 'Take me to'}</span>
               <span className="block text-[16px] font-medium">{name(draft[k])}</span>
             </span>
           </button>
@@ -107,14 +107,14 @@ export function DriverScreen() {
 
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-          <span className="text-[12px] text-muted">Pickup time</span>
+          <span className="text-[13px] text-muted">Pickup time</span>
           <input type="time" value={draft.goAt} onChange={(e) => e.target.value && set({ goAt: e.target.value })} className="num bg-transparent text-[15px] font-medium outline-none" />
         </label>
         <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-          <span className="text-[12px] text-muted">Bring me home at</span>
+          <span className="text-[13px] text-muted">Bring me home at</span>
           <span className="flex items-center gap-2">
             <input type="time" value={draft.backAt} onChange={(e) => set({ backAt: e.target.value })} className="num min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none" />
-            {draft.backAt && <button type="button" onClick={() => set({ backAt: '' })} className="text-[12px] text-muted underline">One way</button>}
+            {draft.backAt && <button type="button" onClick={() => set({ backAt: '' })} className="text-[13px] text-muted underline">One way</button>}
           </span>
         </label>
       </div>
@@ -211,7 +211,7 @@ export function DriverScreen() {
               </button>
             )}
           </div>
-          <p className="mt-4 text-[12px] leading-relaxed text-muted">
+          <p className="mt-4 text-[13px] leading-relaxed text-muted">
             Demo: no driver is booked. Driver prices follow Hop’s normal ride-hail fare for that hour, and public transport fares are ranges. Road traffic is simulated.
           </p>
         </>

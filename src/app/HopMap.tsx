@@ -33,9 +33,9 @@ const LAYER_GROUPS: Record<LayerKey, string[]> = {
 /** A few fixed views instead of a wall of checkboxes, so the map never shows every colour at once. */
 export type MapView = 'clean' | 'traffic' | 'transit' | 'all';
 const VIEWS: { id: MapView; label: string; layers: Layers }[] = [
-  { id: 'clean', label: 'Clean', layers: { traffic: false, brt: false, rail: false, danfo: false, stations: false, landmarks: true } },
+  { id: 'clean', label: 'Map', layers: { traffic: false, brt: false, rail: false, danfo: false, stations: false, landmarks: true } },
   { id: 'traffic', label: 'Traffic', layers: { traffic: true, brt: false, rail: false, danfo: false, stations: false, landmarks: true } },
-  { id: 'transit', label: 'Transit', layers: { traffic: false, brt: true, rail: true, danfo: false, stations: true, landmarks: false } },
+  { id: 'transit', label: 'Buses', layers: { traffic: false, brt: true, rail: true, danfo: false, stations: true, landmarks: false } },
   { id: 'all', label: 'All', layers: { traffic: true, brt: true, rail: true, danfo: true, stations: true, landmarks: true } },
 ];
 
@@ -395,7 +395,7 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
                 type="button"
                 aria-pressed={view === v.id}
                 onClick={() => setView(v.id)}
-                className={`h-9 rounded-[11px] px-2.5 text-[12.5px] font-medium transition-colors ${view === v.id ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}
+                className={`h-9 rounded-[11px] px-2.5 text-[13.5px] font-medium transition-colors ${view === v.id ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}
               >
                 {v.label}
               </button>

@@ -16,6 +16,7 @@ import { useNetwork } from '../traffic';
 import { LocationAskDialog } from '../features/Privacy';
 import { SavedPlaceChips } from '../features/SavedPlaces';
 import { useStrings } from '../i18n';
+import { useIdentity } from '../identity';
 
 const TIMES = [
   { value: '07:30', label: '07:30, morning rush' },
@@ -33,6 +34,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
   const { data: places = [], error } = usePlaces();
   const recent = useRecent();
   const s = useStrings();
+  const me = useIdentity();
   const [now] = useState(() => lagosNow());
   const { data: net } = useNetwork(now);
   const [from, setFrom] = useState(params.get('from') ?? '');
@@ -74,6 +76,20 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
     return pts;
   }, [fromPlace, toPlace]);
 
+  // One-tap trips: the ones you took last, then the popular ones, only for stops Hop knows
+  const quick = useMemo(() => {
+    const seenPairs = new Set<string>();
+    return [...recent, ...POPULAR_TRIPS]
+      .filter((q) => byId.has(q.from) && byId.has(q.to))
+      .filter((q) => {
+        const k = `${q.from}-${q.to}`;
+        if (seenPairs.has(k)) return false;
+        seenPairs.add(k);
+        return true;
+      })
+      .slice(0, 4);
+  }, [recent, byId]);
+
   const same = !!from && from === to;
   const canGo = !!fromPlace && !!toPlace && !same;
   const presetTime = time === 'now' || TIMES.some((t) => t.value === time);
@@ -100,10 +116,11 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
     <>
       <MapLayout
         initialSnap="half"
+        halfRatio={0.68}
         map={(padding) => <HopMap points={points} time={time === 'now' ? undefined : time} padding={padding} view="clean" connect />}
         header={
           <div>
-            <p className="text-[13px] text-muted">{greeting(now, s)}, Ada</p>
+            <p className="text-[13px] text-muted">{greeting(now, s)}, {me.name}</p>
             <h1 className="font-serif text-[30px] leading-[1.05] font-normal tracking-[-0.015em]">{s.whereTo}</h1>
           </div>
         }
@@ -115,8 +132,8 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
               disabled={!canGo || working}
               className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-signal text-[16px] font-semibold text-[#0E0F0C] transition-colors disabled:bg-ink/10 disabled:text-muted"
             >
-              {working ? 'Working out when to leave…' : mode === 'arrive' ? 'When should I leave?' : s.findBest}
-              <ArrowRight className="h-4 w-4" />
+              {working ? 'Working out when to leave…' : !fromPlace ? s.chooseStart : !toPlace ? s.chooseDest : mode === 'arrive' ? 'When should I leave?' : s.findBest}
+              {canGo && <ArrowRight className="h-4 w-4" />}
             </button>
             {same && <p className="mt-2 text-center text-[13px] text-signal-deep">Pick two different places.</p>}
           </>
@@ -124,9 +141,9 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
       >
         <form onSubmit={(e) => void submit(e)}>
           <div className="relative rounded-[20px] bg-surface ring-1 ring-line">
-            <Field kind="from" label={s.from} value={fromPlace?.name} placeholder="Choose where you start" onClick={() => setPicking('from')} />
+            <Field kind="from" label={s.from} value={fromPlace?.name} placeholder={s.chooseStart} onClick={() => setPicking('from')} />
             <div className="mx-5 h-px bg-line" />
-            <Field kind="to" label={s.to} value={toPlace?.name} placeholder="Choose where you’re going" onClick={() => setPicking('to')} />
+            <Field kind="to" label={s.to} value={toPlace?.name} placeholder={s.chooseDest} onClick={() => setPicking('to')} />
             <button
               type="button"
               onClick={() => {
@@ -140,6 +157,40 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
             </button>
           </div>
 
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+            <button
+              type="button"
+              onClick={() => void locateMe()}
+              disabled={locating}
+              className="hop-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] font-medium disabled:opacity-60"
+            >
+              <LocateFixed className={`h-4 w-4 ${locating ? 'animate-pulse text-signal-deep' : ''}`} aria-hidden="true" />
+              {locating ? 'Finding you…' : s.useLocation}
+            </button>
+            <SavedPlaceChips places={places} onGo={(id) => setTo(id)} />
+          </div>
+          {quick.length > 0 && (
+            <div className="mt-1 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="One-tap trips">
+              {quick.map((q) => (
+                <button
+                  key={`${q.from}-${q.to}`}
+                  type="button"
+                  onClick={() => {
+                    setFrom(q.from);
+                    setTo(q.to);
+                    setMode('leave');
+                    setTime(q.t);
+                  }}
+                  className="hop-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-ink/5 px-4 text-[14px] hover:bg-ink/8"
+                >
+                  <span>{byId.get(q.from)?.name}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                  <span>{byId.get(q.to)?.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="Leave at or arrive by">
             {(['leave', 'arrive'] as const).map((m) => (
               <button
@@ -149,7 +200,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
                 onClick={() => setMode(m)}
                 className={`min-h-10 rounded-full text-[14px] transition-colors ${mode === m ? 'bg-surface font-medium shadow-sm' : 'text-muted hover:text-ink'}`}
               >
-                {m === 'leave' ? 'Leave at' : 'Arrive by'}
+                {m === 'leave' ? s.leaveAt : s.arriveBy}
               </button>
             ))}
           </div>
@@ -164,7 +215,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
               </Select>
             ) : (
               <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line focus-within:ring-2 focus-within:ring-ink">
-                <span className="text-[12px] text-muted">Arrive by</span>
+                <span className="text-[13px] text-muted">{s.arriveBy}</span>
                 <input type="time" value={by} onChange={(e) => e.target.value && setBy(e.target.value)} className="num bg-transparent text-[15px] font-medium outline-none" />
               </label>
             )}
@@ -183,35 +234,22 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
           {error && <p className="mt-2 text-[14px] text-signal-deep">{error}</p>}
         </form>
 
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <button
-            type="button"
-            onClick={() => void locateMe()}
-            disabled={locating}
-            className="hop-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] font-medium disabled:opacity-60"
-          >
-            <LocateFixed className={`h-4 w-4 ${locating ? 'animate-pulse text-signal-deep' : ''}`} aria-hidden="true" />
-            {locating ? 'Finding you…' : s.useLocation}
-          </button>
-          <SavedPlaceChips places={places} onGo={(id) => setTo(id)} />
-        </div>
-
         <div className="mt-6 grid grid-cols-2 gap-2">
           <Link to={dayPath()} className="hop-press flex flex-col gap-2 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
             <Route className="h-5 w-5 text-signal-deep" aria-hidden="true" />
-            <span className="text-[15px] leading-tight font-medium">Plan your day</span>
-            <span className="text-[12.5px] leading-snug text-muted">Several stops: ride or rent a car?</span>
+            <span className="text-[15px] leading-tight font-medium">{s.planDay}</span>
+            <span className="text-[13.5px] leading-snug text-muted">Several stops: ride or rent a car?</span>
           </Link>
           <Link to={airportPath()} className="hop-press flex flex-col gap-2 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
             <PlaneLanding className="h-5 w-5 text-signal-deep" aria-hidden="true" />
-            <span className="text-[15px] leading-tight font-medium">Flying in?</span>
-            <span className="text-[12.5px] leading-snug text-muted">From the airport, the smart way on</span>
+            <span className="text-[15px] leading-tight font-medium">{s.flying}</span>
+            <span className="text-[13.5px] leading-snug text-muted">From the airport, the smart way on</span>
           </Link>
           <Link to="/app/driver" className="hop-press col-span-2 flex items-center gap-3 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
             <UserRound className="h-5 w-5 shrink-0 text-signal-deep" aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] leading-tight font-medium">Driver days</span>
-              <span className="block text-[12.5px] leading-snug text-muted">A driver on Mon and Tue, Hop on the other days</span>
+              <span className="block text-[13.5px] leading-snug text-muted">A driver on Mon and Tue, Hop on the other days</span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           </Link>
@@ -226,10 +264,20 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
           </span>
         </Link>
 
+        {!net && (
+          <section className="mt-7" aria-busy="true" aria-label="Loading Lagos traffic">
+            <div className="h-5 w-32 animate-pulse rounded bg-ink/8" />
+            <div className="mt-3 flex gap-3 overflow-hidden">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-28 w-[17.5rem] shrink-0 animate-pulse rounded-[20px] bg-ink/6" />
+              ))}
+            </div>
+          </section>
+        )}
         {net && (
           <section className="mt-7">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-[15px] font-semibold">Lagos right now</h2>
+              <h2 className="text-[15px] font-semibold">{s.lagosNow}</h2>
               <Link to="/app/map" className="inline-flex min-h-11 items-center text-[13px] text-muted hover:text-ink">Live map</Link>
             </div>
             <div className="-mx-5 mt-1 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:-mx-6 lg:px-6">
@@ -237,14 +285,14 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
                 <CorridorCard key={c.id} corridor={c} time={now} className="w-[17.5rem] shrink-0 snap-start" />
               ))}
             </div>
-            <p className="text-[12px] text-muted">Traffic is simulated for the demo.</p>
+            <p className="text-[13px] text-muted">Traffic is simulated for the demo.</p>
           </section>
         )}
 
         {recent.length > 0 && (
-          <TripList title="Recent" action={{ to: '/app/trips', label: 'See all' }} trips={recent.slice(0, 3)} name={(id) => byId.get(id)?.name} />
+          <TripList title={s.recent} action={{ to: '/app/trips', label: 'See all' }} trips={recent.slice(0, 3)} name={(id) => byId.get(id)?.name} />
         )}
-        <TripList title="Popular at rush hour" trips={[...POPULAR_TRIPS]} name={(id) => byId.get(id)?.name} />
+        <TripList title={s.popular} trips={[...POPULAR_TRIPS]} name={(id) => byId.get(id)?.name} />
       </MapLayout>
 
       <PlacePicker
@@ -294,7 +342,7 @@ function TripList({ title, trips, name, action }: { title: string; trips: { from
 function Select({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
   return (
     <label className="relative flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line focus-within:ring-2 focus-within:ring-ink">
-      <span className="text-[12px] text-muted">{label}</span>
+      <span className="text-[13px] text-muted">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none truncate bg-transparent pr-6 text-[15px] font-medium outline-none">
         {children}
       </select>
@@ -308,7 +356,7 @@ function Field({ kind, label, value, placeholder, onClick }: { kind: 'from' | 't
     <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-4 px-5 pr-18 text-left">
       <span aria-hidden="true" className={kind === 'from' ? 'h-3 w-3 shrink-0 rounded-full border-[3px] border-ink' : 'h-3 w-3 shrink-0 rounded-full bg-signal'} />
       <span className="min-w-0">
-        <span className="block text-[12px] text-muted">{label}</span>
+        <span className="block text-[13px] text-muted">{label}</span>
         <span className={`block truncate text-[17px] ${value ? 'font-medium' : 'text-muted'}`}>{value ?? placeholder}</span>
       </span>
     </button>
