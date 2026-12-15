@@ -44,6 +44,17 @@ Start trip on any option plays the trip back at 30–120× speed (`/app/go`). Ab
 - `GET /api/reroute` (`server/reroute.ts`) adds a 28-minute delay to every road through the jam, then compares every way on from that stop, including the same car on a road that goes round it.
 - Hop only suggests a change that saves at least 5 minutes, and never "the bus you're already on". The suggested road is drawn dashed in orange before you choose.
 
+## Accounts
+
+Planning a trip needs an account (email and password, through Supabase). The live trip page (`/app/go`) stays open so people can share it with family. Without the Supabase keys nobody can log in, so the login page offers the demo instead.
+
+1. Put `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local`, and in Vercel for the live site.
+2. In Supabase, under Authentication, turn on the Email provider and set the minimum password length to 8.
+3. Under URL Configuration, add `https://<your-site>/app/login**` and `http://localhost:5173/app/login**` to the redirect URLs. The confirm and reset links in emails need these.
+4. Use the standard "Confirm signup" and "Reset password" email templates, with a link (`{{ .ConfirmationURL }}`).
+
+Anyone who signed up with an emailed code can set a password with "Forgot password?".
+
 ## Demo account features
 
 Saved places, saved routes and cars, best time to leave (`GET /api/leave`), traffic reports, ID check, booking with a test card, owner messages, car listings, payouts, notifications, five languages for the Plan home screen, and a staff dashboard (`/app/admin`).

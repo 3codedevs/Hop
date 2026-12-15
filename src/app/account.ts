@@ -6,16 +6,48 @@ import { cowryStore, deleteLocalData, langStore, notifyStore, savedPlacesStore, 
  * Hop accounts (phase 1, task 3).
  *
  * Without VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, Hop stays a
- * device-only demo, exactly as before. With them, people can sign in with an
- * email code, and their saved places, saved trips and settings follow them to
- * any phone. On first sign-in, whatever is already saved in this browser is
+ * device-only demo. With them, people log in with an email and password to plan
+ * a trip, and their saved places, saved trips and settings follow them to any
+ * phone. On first sign-in, whatever is already saved in this browser is
  * moved into the account, so nobody loses anything.
  */
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
-export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null;
+// ---------------------------------------------------------------- "Remember me"
+
+/** Remembered sessions outlive the browser. Others go when the tab or browser closes. */
+const REMEMBER = 'hop.remember';
+const safely = <T>(read: () => T, fallback: T) => {
+  try {
+    return read();
+  } catch {
+    return fallback; // storage blocked or full
+  }
+};
+export const remembered = () => safely(() => localStorage.getItem(REMEMBER) !== 'no', true);
+const setRemembered = (yes: boolean) => safely(() => localStorage.setItem(REMEMBER, yes ? 'yes' : 'no'), undefined);
+
+const sessionStore = {
+  getItem: (k: string) => safely(() => sessionStorage.getItem(k) ?? localStorage.getItem(k), null),
+  setItem: (k: string, v: string) =>
+    safely(() => {
+      const [keep, clear] = remembered() ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+      keep.setItem(k, v);
+      clear.removeItem(k);
+    }, undefined),
+  removeItem: (k: string) =>
+    safely(() => {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    }, undefined),
+};
+
+/** Arrived from an email link that has expired or was already used. Read before Supabase touches the URL. */
+export const emailLinkFailed = window.location.hash.includes('error_code=');
+
+export const supabase: SupabaseClient | null = url && key ? createClient(url, key, { auth: { storage: sessionStore } }) : null;
 export const accountsOn = !!supabase;
 
 // ---------------------------------------------------------------- who is signed in
@@ -31,9 +63,12 @@ interface AccountState {
   sync: SyncState;
   /** False until Supabase has said whether there's a saved session. */
   ready: boolean;
+  /** Looking around without an account, only possible where accounts aren't set up. */
+  demo: boolean;
 }
 
-let state: AccountState = { user: null, sync: 'idle', ready: !supabase };
+const DEMO = 'hop.demo';
+let state: AccountState = { user: null, sync: 'idle', ready: !supabase, demo: !supabase && safely(() => sessionStorage.getItem(DEMO) === 'yes', false) };
 const listeners = new Set<() => void>();
 const setState = (next: Partial<AccountState>) => {
   state = { ...state, ...next };
@@ -45,28 +80,50 @@ const subscribe = (l: () => void) => {
 };
 export const useAccount = () => useSyncExternalStore(subscribe, () => state);
 
-// ---------------------------------------------------------------- sign in with an email code
+/** Where accounts aren't set up nobody can log in, so let people into the demo for this visit. */
+export function openDemo() {
+  if (supabase) return;
+  safely(() => sessionStorage.setItem(DEMO, 'yes'), undefined);
+  setState({ demo: true });
+}
+
+// ---------------------------------------------------------------- email and password
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const validEmail = (email: string) => EMAIL.test(email.trim());
-/** Supabase codes are 6 digits by default (the project can set up to 10). */
-export const validCode = (code: string) => /^\d{6,10}$/.test(code.trim());
+export const MIN_PASSWORD = 8;
 
-export async function sendCode(email: string) {
-  if (!supabase) throw new Error('Accounts aren’t set up yet.');
-  // The email has a code (once the template shows {{ .Token }}) and a link. The link
-  // brings you back to Account, where Supabase finishes signing you in from the URL.
-  const { error } = await supabase.auth.signInWithOtp({
-    email: email.trim(),
-    options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/app/account` },
-  });
-  if (error) throw new Error(friendly(error.message));
+const NOT_SET_UP = 'Accounts aren’t set up on this copy of Hop yet.';
+/** Links in emails come back here. Supabase must allow this address (see the README). */
+const loginUrl = (next: string, reset = false) => `${window.location.origin}/app/login?${new URLSearchParams({ ...(reset ? { reset: '1' } : {}), next })}`;
+
+export async function logIn(email: string, password: string, remember: boolean) {
+  if (!supabase) throw new Error(NOT_SET_UP);
+  setRemembered(remember);
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+  if (error) throw new Error(friendly(error));
 }
 
-export async function checkCode(email: string, code: string) {
-  if (!supabase) throw new Error('Accounts aren’t set up yet.');
-  const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-  if (error) throw new Error(friendly(error.message));
+/** 'confirm' means Supabase wants the email address confirmed before the first login. */
+export async function signUp(email: string, password: string, next: string): Promise<'in' | 'confirm'> {
+  if (!supabase) throw new Error(NOT_SET_UP);
+  setRemembered(true);
+  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: loginUrl(next) } });
+  if (error) throw new Error(friendly(error));
+  return data.session ? 'in' : 'confirm';
+}
+
+export async function sendReset(email: string, next: string) {
+  if (!supabase) throw new Error(NOT_SET_UP);
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: loginUrl(next, true) });
+  if (error) throw new Error(friendly(error));
+}
+
+/** Opening the reset link logs them in, so this only has to change the password. */
+export async function setNewPassword(password: string) {
+  if (!supabase) throw new Error(NOT_SET_UP);
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw new Error(friendly(error));
 }
 
 export async function signOut() {
@@ -82,7 +139,7 @@ export async function deleteMyData() {
   if (supabase && state.user) {
     clearTimeout(timer);
     const { error } = await supabase.rpc('delete_my_account');
-    if (error) throw new Error(friendly(error.message));
+    if (error) throw new Error(friendly(error));
     // The account is gone, so only the session on this phone needs clearing
     await supabase.auth.signOut({ scope: 'local' });
     setState({ user: null, sync: 'idle' });
@@ -90,11 +147,19 @@ export async function deleteMyData() {
   deleteLocalData();
 }
 
-function friendly(message: string) {
-  const m = message.toLowerCase();
-  if (m.includes('expired') || m.includes('invalid')) return 'That code didn’t work. It may have expired, so ask for a new one.';
-  if (m.includes('rate') || m.includes('seconds')) return 'Please wait a minute before asking for another code.';
-  if (m.includes('fetch') || m.includes('network')) return 'Hop couldn’t connect. Check your data and try again.';
+function friendly({ code, message }: { code?: string; message: string }) {
+  switch (code) {
+    case 'invalid_credentials': return 'That email and password don’t match. Try again, or reset your password.';
+    case 'email_not_confirmed': return 'Open the link we emailed you to finish signing up, then log in.';
+    case 'user_already_exists':
+    case 'email_exists': return 'There’s already an account with this email. Log in, or reset your password.';
+    case 'weak_password': return 'That password is too easy to guess. Try a longer one.';
+    case 'same_password': return 'That’s already your password. Choose a different one.';
+    case 'email_address_invalid': return 'That email address doesn’t look right. Check it and try again.';
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit': return 'Too many tries. Please wait a few minutes and try again.';
+  }
+  if (/fetch|network/i.test(message)) return 'Hop couldn’t connect. Check your data and try again.';
   return 'Something went wrong. Please try again.';
 }
 

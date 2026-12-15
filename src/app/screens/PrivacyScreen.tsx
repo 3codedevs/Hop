@@ -19,7 +19,7 @@ export function PrivacyScreen() {
       <div className="mt-6 rounded-[20px] bg-surface p-5 text-[15px] leading-relaxed ring-1 ring-line">
         <p className="font-semibold">The short version</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>You can use Hop without an account. Then everything stays on your phone.</li>
+          <li>You need an account to plan a trip. The live map and car rental work without one, and then everything stays on your phone.</li>
           <li>With an account, Hop keeps your email, saved places, saved trips and settings, so they follow you to any phone.</li>
           <li>Hop only uses your location when you tap “Use my location”, and doesn’t send or keep it.</li>
           <li>Hop doesn’t sell your data, show ads or track you around the web.</li>
@@ -40,13 +40,14 @@ export function PrivacyScreen() {
       </Part>
 
       <Part title="With an account">
-        <p>Signing in is optional. When you do, Hop keeps:</p>
+        <p>You need an account to plan a trip. Hop keeps:</p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>your email address, so we can send you a sign-in code</li>
+          <li>your email address, so you can log in and reset your password</li>
+          <li>your password, scrambled so nobody at Hop can read it</li>
           <li>the places you save (like Home and Work) and the trips you save</li>
           <li>your settings: theme, language, Cowry and notification choices</li>
         </ul>
-        <p>We use these only to sign you in and keep your things the same on every phone you use. We don’t email you anything except sign-in codes.</p>
+        <p>We use these only to log you in and keep your things the same on every phone you use. We don’t email you anything except links to confirm your email or reset your password.</p>
       </Part>
 
       <Part title="Your location">
@@ -68,7 +69,7 @@ export function PrivacyScreen() {
         <p>A few companies handle data for us, only to run Hop:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><span className="font-semibold">Supabase</span> stores accounts, in London, UK.</li>
-          <li><span className="font-semibold">Resend</span> sends sign-in emails, from the United States.</li>
+          <li><span className="font-semibold">Resend</span> sends account emails, from the United States.</li>
           <li>
             <span className="font-semibold">Vercel</span> hosts the app. Like any website, it sees your internet address and the pages you open, and keeps these logs for a short time.
           </li>

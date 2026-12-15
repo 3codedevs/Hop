@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { CarFront, CircleUser, Map as MapIcon, Moon, Route, Sun, Ticket, type LucideIcon } from 'lucide-react';
 import { Link } from '../components/Link';
 import { Logo } from '../components/Navbar';
-import { useLocationKey } from '../lib/router';
+import { isAppPath, useLocationKey } from '../lib/router';
+import { useAccount } from './account';
 import { AccountScreen } from './screens/AccountScreen';
 import { AdminScreen } from './screens/AdminScreen';
 import { AirportScreen } from './screens/AirportScreen';
@@ -10,6 +11,7 @@ import { DayScreen } from './screens/DayScreen';
 import { DriverScreen } from './screens/DriverScreen';
 import { CarScreen } from './screens/CarScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { LoginScreen } from './screens/LoginScreen';
 import { MapScreen } from './screens/MapScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
@@ -43,7 +45,12 @@ const ROUTES: Record<string, { tab: Tab; title: string }> = {
   '/app/account': { tab: 'account', title: 'Account' },
   '/app/admin': { tab: 'account', title: 'Staff dashboard' },
   '/app/privacy': { tab: 'account', title: 'Privacy' },
+  '/app/login': { tab: 'account', title: 'Log in' },
 };
+
+// Planning needs an account. The live trip stays open, because people share its
+// link with family who may not have one.
+const OPEN_PLAN_PATHS = ['/app/go'];
 
 
 export default function HopApp() {
@@ -54,10 +61,14 @@ export default function HopApp() {
   const path = url.pathname.replace(/\/$/, '') || '/app';
   const route = ROUTES[path] ?? ROUTES['/app'];
   const q = url.searchParams;
+  const { user, ready, demo } = useAccount();
+  const needsLogin = route.tab === 'plan' && !OPEN_PLAN_PATHS.includes(path) && !user && !demo;
+  const login = path === '/app/login' || needsLogin;
+  const title = login ? 'Log in' : route.title;
 
   useEffect(() => {
-    document.title = `${route.title} · Hop`;
-  }, [route.title]);
+    document.title = `${title} · Hop`;
+  }, [title]);
 
   // Page background and browser chrome follow the theme (the landing page stays light)
   useEffect(() => {
@@ -68,6 +79,17 @@ export default function HopApp() {
       document.documentElement.style.background = '';
     };
   }, [dark]);
+
+  if (login) {
+    const asked = q.get('next') ?? '/app';
+    const next = needsLogin ? key : isAppPath(asked) && !asked.startsWith('/app/login') ? asked : '/app';
+    return (
+      <div className={`min-h-svh bg-paper text-ink ${dark ? 'hop-dark' : ''}`}>
+        {/* Blank for a moment, until we know whether they're already logged in */}
+        {ready && <LoginScreen next={next} reset={path === '/app/login' && q.get('reset') === '1'} />}
+      </div>
+    );
+  }
 
   let screen;
   switch (path) {

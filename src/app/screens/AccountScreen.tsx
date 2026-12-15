@@ -43,7 +43,7 @@ export function AccountScreen() {
         <span className="grid h-16 w-16 place-items-center rounded-full bg-signal font-serif text-[28px] text-[#0E0F0C]">A</span>
         <div>
           <h1 className="font-serif text-[32px] leading-tight font-normal">Ada Okafor</h1>
-          <p className="text-[14px] text-muted">Demo account · Yaba, Lagos · No password needed</p>
+          <p className="text-[14px] text-muted">Demo account · Yaba, Lagos</p>
         </div>
       </div>
 
