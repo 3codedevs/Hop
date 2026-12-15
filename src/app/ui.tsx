@@ -21,7 +21,7 @@ export function Toaster() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.25 }}
-            className="rounded-full bg-ink px-5 py-3 text-[14px] text-paper shadow-[0_18px_40px_-16px_rgb(14_15_12/0.6)]"
+            className="rounded-full bg-ink px-5 py-3 text-[14px] text-paper shadow-[0_8px_32px_rgb(14_15_12/0.2)]"
           >
             {msg.text}
           </motion.div>
@@ -35,7 +35,7 @@ export function PageTitle({ kicker, title, children }: { kicker?: string; title:
   return (
     <div>
       {kicker && <p className="caption text-muted">{kicker}</p>}
-      <h1 className="mt-1 font-serif text-[38px] leading-[1.02] font-normal tracking-[-0.02em]">{title}</h1>
+      <h1 className="font-serif text-[38px] leading-[1.02] font-normal tracking-[-0.02em]">{title}</h1>
       {children && <div className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">{children}</div>}
     </div>
   );

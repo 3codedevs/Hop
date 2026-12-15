@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, ChevronLeft, Flag, Pause, Play, Route, TriangleAlert } from 'lucide-react';
+import { Check, ChevronLeft, Pause, Play, Route, TriangleAlert } from 'lucide-react';
 import type { Leg, LngLat, Place, RerouteResponse } from '../../../shared/types';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
@@ -262,13 +262,12 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
           {track && plan ? (
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex items-baseline justify-between gap-3">
-                <div className="num text-[30px] leading-none font-light tracking-[-0.02em]">{arrived ? 'Arrived' : `Arrive ${clock(depart + track.totalMinutes)}`}</div>
-                <div className="num shrink-0 text-[13px] text-muted">{clock(arrived && !safe ? depart + track.totalMinutes : now)}</div>
+                <div className="num text-[32px] leading-none font-light tracking-[-0.02em]">{arrived ? 'Arrived' : `Arrive ${clock(depart + track.totalMinutes)}`}</div>
               </div>
-              <div className="num mt-1.5 text-[13px] text-muted">
+              <div className="num mt-2 text-[14px] text-muted">
                 {arrived ? `${plan.to.name} · ${duration(Math.round(track.totalMinutes))}` : `${duration(Math.max(1, Math.round(left)))} · ${(track.totalKm - km).toFixed(1)} km left`}
               </div>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink/8" role="progressbar" aria-label="Trip progress" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+              <div className="mt-3.5 h-1 overflow-hidden rounded-full bg-ink/8" role="progressbar" aria-label="Trip progress" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
                 <div className="h-full rounded-full bg-signal transition-[width] duration-100" style={{ width: `${pct}%` }} />
               </div>
             </div>
@@ -286,7 +285,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
               type="button"
               onClick={() => setPlaying((v) => !v)}
               aria-label={playing ? 'Pause the demo drive' : 'Resume the demo drive'}
-              className="grid h-13 w-13 place-items-center rounded-full bg-surface ring-1 ring-line hover:ring-ink/40"
+              className="grid h-13 w-13 place-items-center rounded-full bg-surface"
             >
               {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
             </button>
@@ -294,7 +293,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
               type="button"
               onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
               aria-label={`Demo speed ${speed} times. Change speed`}
-              className="num h-13 min-w-13 rounded-full bg-surface px-3 text-[14px] font-medium ring-1 ring-line hover:ring-ink/40"
+              className="num h-13 min-w-13 rounded-full bg-surface px-3 text-[14px] font-medium"
             >
               {speed}×
             </button>
@@ -304,12 +303,12 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
               disabled={deciding}
               className="hop-press inline-flex h-13 items-center justify-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-paper disabled:opacity-40"
             >
-              <Flag className="h-4 w-4" /> Report a jam ahead
+              Report a jam
             </button>
           </div>
         ) : arrived ? (
           <div className="grid grid-cols-2 gap-2">
-            <Link to="/app/trips" className="inline-flex h-13 items-center justify-center rounded-full bg-surface text-[15px] font-medium ring-1 ring-line">See your trips</Link>
+            <Link to="/app/trips" className="inline-flex h-13 items-center justify-center rounded-full bg-surface text-[15px] font-medium">See your trips</Link>
             <Link to="/app" className="inline-flex h-13 items-center justify-center rounded-full bg-signal text-[15px] font-semibold text-[#0E0F0C]">Plan another</Link>
           </div>
         ) : undefined
@@ -330,19 +329,18 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
             <ArrivedCard name={plan.to.name} minutes={Math.round(track.totalMinutes)} saved={saved} rerouted={rerouted} />
           ) : (
             leg && (
-              <div className="rounded-[22px] bg-night p-5 text-[#EDEBE6]">
-                <div className="text-[13px] text-[#EDEBE6]/60">Now</div>
-                <div className="mt-1 flex items-start gap-3">
+              <div className="rounded-[28px] bg-night p-6 text-[#EDEBE6]">
+                <div className="flex items-start gap-4">
                   <LegIcon leg={leg} />
                   <div className="min-w-0">
-                    <div className="font-serif text-[22px] leading-tight">{leg.instruction}</div>
-                    {leg.detail && <div className="mt-1 text-[13px] leading-snug text-[#EDEBE6]/65">{leg.detail}</div>}
-                    {leg.ownLane && <div className="mt-2 inline-flex rounded-full bg-[#FF5A1F]/20 px-2 py-0.5 text-[13px] font-medium text-[#FF8A5B]">BRT-only lane · no danfos or cars</div>}
+                    <div className="font-serif text-[26px] leading-tight">{leg.instruction}</div>
+                    {leg.detail && <div className="mt-1.5 text-[15px] leading-snug text-[#EDEBE6]/70">{leg.detail}</div>}
+                    {leg.ownLane && <div className="mt-1.5 text-[14px] text-[#FF8A5B]">BRT-only lane, clear of other traffic</div>}
                   </div>
                 </div>
                 {nextLeg && (
-                  <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[14px] text-[#EDEBE6]/80">
-                    <span className="text-[#EDEBE6]/50">Then</span> {nextLeg.instruction}
+                  <div className="mt-5 pl-13 text-[15px] text-[#EDEBE6]/80">
+                    <span className="text-[#EDEBE6]/55">Then</span> {nextLeg.instruction}
                   </div>
                 )}
               </div>
@@ -374,14 +372,14 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
             }}
           />
 
-          <h2 className="mt-6 text-[15px] font-semibold">Your route</h2>
+          <h2 className="mt-9 px-1 text-[17px] font-semibold tracking-[-0.01em]">Your route</h2>
           <ol className="mt-2 space-y-1">
             {track.legs.map((l, i) => (
-              <li key={`${i}-${l.instruction}`} className={`flex items-center gap-3 rounded-xl px-2 py-2 ${i === legIndex && !arrived ? 'bg-ink/5' : ''}`}>
-                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${i < legIndex || arrived ? 'bg-go text-white' : 'ring-1 ring-line'}`}>
+              <li key={`${i}-${l.instruction}`} className={`flex items-center gap-3 rounded-2xl px-3 py-3 ${i === legIndex && !arrived ? 'bg-surface' : ''}`}>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${i < legIndex || arrived ? 'bg-go text-white' : 'bg-ink/6'}`}>
                   {i < legIndex || arrived ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : <span className="num text-[12px] text-muted">{i + 1}</span>}
                 </span>
-                <span className={`min-w-0 flex-1 text-[14px] ${i < legIndex || arrived ? 'text-muted line-through' : ''}`}>{l.instruction}</span>
+                <span className={`min-w-0 flex-1 text-[15px] ${i < legIndex || arrived ? 'text-muted' : ''}`}>{l.instruction}</span>
                 <span className="num shrink-0 text-[13px] text-muted">{duration(Math.max(1, Math.round(l.minutes)))}</span>
               </li>
             ))}
@@ -426,7 +424,7 @@ function JamCard({ jam, depart, track }: { jam: Jam; depart: number; track: Retu
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduce ? undefined : { opacity: 0, y: -8 }}
       transition={{ duration: 0.35, ease: EASE }}
-      className="mb-3 rounded-[22px] bg-surface p-5 ring-2 ring-[#E5484D]/60"
+      className="mb-4 rounded-[28px] bg-surface p-6"
       role="alert"
     >
       <div className="flex items-center gap-2 text-[13px] font-semibold text-[#C4373C]">
@@ -467,7 +465,7 @@ function JamActions({ jam, onTake, onStay }: { jam: Jam; onTake: () => void; onS
         <button type="button" onClick={onTake} className="hop-press inline-flex h-13 items-center justify-center rounded-full bg-signal text-[15px] font-semibold text-[#0E0F0C]">
           Take the new route
         </button>
-        <button type="button" onClick={onStay} className="inline-flex h-13 items-center justify-center rounded-full px-5 text-[14px] font-medium ring-1 ring-line hover:ring-ink/40">
+        <button type="button" onClick={onStay} className="inline-flex h-13 items-center justify-center rounded-full px-5 text-[14px] font-medium bg-ink/6 hover:bg-ink/10">
           Stay
         </button>
       </div>
@@ -482,7 +480,7 @@ function JamActions({ jam, onTake, onStay }: { jam: Jam; onTake: () => void; onS
 
 function ArrivedCard({ name, minutes, saved, rerouted }: { name: string; minutes: number; saved: number; rerouted: boolean }) {
   return (
-    <div className="rounded-[22px] bg-night p-5 text-[#EDEBE6]">
+    <div className="rounded-[28px] bg-night p-6 text-[#EDEBE6]">
       <div className="flex items-center gap-2 text-[13px] text-[#6EE0AE]">
         <Check className="h-4 w-4" aria-hidden="true" /> You’ve arrived
       </div>

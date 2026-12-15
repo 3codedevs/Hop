@@ -159,7 +159,7 @@ function Slot({ label, photo, onPhoto }: { label: string; photo?: CheckPhoto; on
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className={`relative grid aspect-[3/2] w-full place-items-center overflow-hidden rounded-2xl text-[13px] ${photo ? 'ring-2 ring-go' : 'border border-dashed border-ink/25 bg-surface text-muted hover:border-ink/50'}`}
+        className={`relative grid aspect-[3/2] w-full place-items-center overflow-hidden rounded-2xl text-[13px] ${photo ? 'ring-2 ring-go' : 'bg-surface text-muted hover:bg-ink/6'}`}
         aria-label={photo ? `${label}, taken. Tap to retake` : `Take the ${label.toLowerCase()} photo`}
       >
         {photo ? (
@@ -214,7 +214,7 @@ function Compare({ check, checkId, carName, owner }: { check: CarCheck; checkId:
             <div className="text-[13px] font-medium">{s.label}</div>
             <div className="mt-1 grid grid-cols-2 gap-2">
               {[check.pickup[s.id], check.back[s.id]].map((p, i) => (
-                <figure key={i} className="overflow-hidden rounded-xl ring-1 ring-line">
+                <figure key={i} className="overflow-hidden rounded-xl">
                   {p ? <img src={p.src} alt={`${s.label} at ${i ? 'return' : 'pickup'}`} className="aspect-[3/2] w-full object-cover" /> : <div className="aspect-[3/2] bg-ink/5" />}
                   <figcaption className="px-2 py-1 text-[11.5px] text-muted">{i ? 'Return' : 'Pickup'}{p && ` · ${stampTime(new Date(p.at))}`}</figcaption>
                 </figure>
@@ -237,13 +237,13 @@ function Compare({ check, checkId, carName, owner }: { check: CarCheck; checkId:
               <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={3} className={`${inputClass} mt-1.5 h-auto py-3`} placeholder="New scratch on the driver-side door" />
             </label>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setReporting(false)} className="h-12 rounded-full border border-line text-[15px] font-medium">Back</button>
+              <button type="button" onClick={() => setReporting(false)} className="h-12 rounded-full text-[15px] font-medium bg-ink/6 hover:bg-ink/10">Back</button>
               <PrimaryButton tone="ink" onClick={() => settle('damage')} disabled={note.trim().length < 4}>Report it</PrimaryButton>
             </div>
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setReporting(true)} className="h-13 rounded-full border border-line text-[15px] font-medium hover:border-ink/40">Report damage</button>
+            <button type="button" onClick={() => setReporting(true)} className="h-13 rounded-full text-[15px] font-medium bg-ink/6 hover:bg-ink/10">Report damage</button>
             <PrimaryButton onClick={() => settle('clean')}>All good</PrimaryButton>
           </div>
         )

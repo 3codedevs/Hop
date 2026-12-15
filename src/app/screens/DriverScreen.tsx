@@ -3,7 +3,6 @@ import { ArrowRight, ChevronLeft, Footprints, UserRound } from 'lucide-react';
 import type { TripOption } from '../../../shared/types';
 import { Link } from '../../components/Link';
 import { usePlaces, usePlan } from '../api';
-import { Choice, Group } from '../Dialog';
 import { duration, money, naira } from '../format';
 import { planPath } from '../paths';
 import { PlacePicker } from '../PlacePicker';
@@ -21,6 +20,24 @@ function mondayOf(d = new Date()) {
 }
 
 /** Same driver, set days, every week. On the other days, Hop plans your own way in. */
+const flip = (list: string[], d: string) => (list.includes(d) ? list.filter((x) => x !== d) : [...list, d]);
+
+/** Round day buttons, all on one line. */
+function Days({ label, days, on, onToggle }: { label: string; days: readonly string[]; on: string[]; onToggle: (d: string) => void }) {
+  return (
+    <div className="mt-8" role="group" aria-label={label}>
+      <h2 className="px-1 text-[17px] font-semibold tracking-[-0.01em]">{label}</h2>
+      <div className="mt-3 grid max-w-sm grid-cols-7">
+        {days.map((d) => (
+          <button key={d} type="button" aria-pressed={on.includes(d)} onClick={() => onToggle(d)} className={`hop-press h-11 w-11 rounded-full text-[13px] ${on.includes(d) ? 'bg-ink font-semibold text-paper' : 'bg-surface text-muted'}`}>
+            {d}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DriverScreen() {
   const saved = useDriverPlan();
   const home = useSavedPlaces();
@@ -89,11 +106,11 @@ export function DriverScreen() {
       <Link to="/app" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 text-[14px] text-muted hover:text-ink">
         <ChevronLeft className="h-4 w-4" /> Plan
       </Link>
-      <PageTitle kicker="Your week" title="Driver days">
-        A driver on the days you want one, and Hop on the days you don’t. Set it once and it repeats every week.
+      <PageTitle title="Driver days">
+        A driver on the days you choose, Hop on the rest. It repeats every week.
       </PageTitle>
 
-      <div className="mt-6 divide-y divide-line overflow-hidden rounded-[20px] bg-surface ring-1 ring-line">
+      <div className="mt-7 divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
         {(['from', 'to'] as const).map((k) => (
           <button key={k} type="button" onClick={() => setPicking(k)} className="flex min-h-15 w-full items-center gap-4 px-5 text-left hover:bg-ink/3">
             <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${k === 'from' ? 'border-[3px] border-ink' : 'bg-signal'}`} />
@@ -105,60 +122,51 @@ export function DriverScreen() {
         ))}
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-          <span className="text-[13px] text-muted">Pickup time</span>
-          <input type="time" value={draft.goAt} onChange={(e) => e.target.value && set({ goAt: e.target.value })} className="num bg-transparent text-[15px] font-medium outline-none" />
+      <div className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-surface text-[16px]">
+        <label className="flex min-h-15 items-center justify-between gap-4 px-5">
+          <span>Pickup</span>
+          <input type="time" value={draft.goAt} onChange={(e) => e.target.value && set({ goAt: e.target.value })} className="num h-11 bg-transparent text-right text-muted outline-none focus-visible:text-ink" />
         </label>
-        <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line">
-          <span className="text-[13px] text-muted">Bring me home at</span>
-          <span className="flex items-center gap-2">
-            <input type="time" value={draft.backAt} onChange={(e) => set({ backAt: e.target.value })} className="num min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none" />
-            {draft.backAt && <button type="button" onClick={() => set({ backAt: '' })} className="text-[13px] text-muted underline">One way</button>}
-          </span>
+        <label className="flex min-h-15 cursor-pointer items-center justify-between gap-4 px-5">
+          <span>Bring me home too</span>
+          <input type="checkbox" role="switch" checked={!!draft.backAt} onChange={(e) => set({ backAt: e.target.checked ? '17:30' : '' })} className="hop-switch" />
         </label>
+        {draft.backAt && (
+          <label className="flex min-h-15 items-center justify-between gap-4 px-5">
+            <span>Leave for home</span>
+            <input type="time" value={draft.backAt} onChange={(e) => e.target.value && set({ backAt: e.target.value })} className="num h-11 bg-transparent text-right text-muted outline-none focus-visible:text-ink" />
+          </label>
+        )}
       </div>
 
-      <div className="mt-5 rounded-[20px] bg-surface p-5 ring-1 ring-line">
-        <Group label="Days you go">
-          {WEEK.map((d) => (
-            <Choice key={d} selected={draft.workDays.includes(d)} onClick={() => set({ workDays: draft.workDays.includes(d) ? draft.workDays.filter((x) => x !== d) : [...draft.workDays, d] })}>{d}</Choice>
-          ))}
-        </Group>
-        <Group label="Days you want a driver">
-          {weekDays.map((d) => (
-            <Choice key={d} selected={draft.driverDays.includes(d)} onClick={() => set({ driverDays: draft.driverDays.includes(d) ? draft.driverDays.filter((x) => x !== d) : [...draft.driverDays, d] })}>{d}</Choice>
-          ))}
-        </Group>
-      </div>
+      <Days label="Days you go" days={WEEK} on={draft.workDays} onToggle={(d) => set({ workDays: flip(draft.workDays, d) })} />
+      <Days label="Days you want a driver" days={weekDays} on={draft.driverDays} onToggle={(d) => set({ driverDays: flip(draft.driverDays, d) })} />
 
       {go.error && <p className="mt-3 text-[14px] text-signal-deep">{go.error}</p>}
 
       {go.data && (
         <>
-          <div className="mt-5 rounded-[22px] bg-night p-5 text-[#EDEBE6]" aria-live="polite">
-            <span className="text-[13px] text-[#EDEBE6]/60">Your week</span>
-            <div className="mt-1 font-serif text-[22px] leading-snug">
+          <div className="mt-9 rounded-[28px] bg-surface p-6" aria-live="polite">
+            <div className="font-serif text-[26px] leading-tight">
               {driverCount ? `Driver ${driverCount} day${driverCount > 1 ? 's' : ''}, Hop the other ${weekDays.length - driverCount}` : 'No driver days, Hop plans every day'}
             </div>
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="num text-[28px] leading-none font-light tracking-[-0.02em]">{naira(week + ownWeek)}</span>
-              <span className="text-[14px] text-[#EDEBE6]/70">about, a week</span>
+            <div className="mt-4 text-[15px] text-muted">
+              About <span className="num text-[22px] text-ink">{naira(week + ownWeek)}</span> a week
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-[#EDEBE6]/75">
+            <p className="mt-4 text-[15px] leading-relaxed text-muted">
               {driverCount > 0 && `Driver days come to ${naira(week)}, at ${naira(perDay)} a day with no surge. `}
               {weekDays.length > driverCount && `Your own days are at most ${naira(ownWeek)} by ${there.own?.title ?? 'public transport'}. `}
               {driverCount < weekDays.length && allRides > week + ownWeek && `A driver every day would be ${naira(allRides)}.`}
             </p>
           </div>
 
-          <h2 className="mt-6 text-[15px] font-semibold">Day by day</h2>
-          <ul className="mt-2 divide-y divide-line overflow-hidden rounded-[18px] bg-surface ring-1 ring-line">
+          <h2 className="mt-9 px-1 text-[17px] font-semibold tracking-[-0.01em]">Day by day</h2>
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
             {weekDays.map((d) => {
               const driver = draft.driverDays.includes(d);
               const once = !driver && extra.includes(d);
               return (
-                <li key={d} className="flex items-start gap-3 px-4 py-3.5">
+                <li key={d} className="flex items-start gap-3 px-5 py-4">
                   <span className="num w-10 shrink-0 pt-0.5 text-[15px] font-semibold">{d}</span>
                   <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ${driver || once ? 'bg-signal/15 text-signal-deep' : 'bg-ink/6'}`}>
                     {driver || once ? <UserRound className="h-4 w-4" aria-hidden="true" /> : <Footprints className="h-4 w-4" aria-hidden="true" />}
@@ -171,7 +179,7 @@ export function DriverScreen() {
                       </>
                     ) : there.own ? (
                       <>
-                        <Link to={planPath({ from: draft.from, to: draft.to, t: draft.goAt, prefer: 'best' })} className="block font-medium hover:underline">
+                        <Link to={planPath({ from: draft.from, to: draft.to, t: draft.goAt, prefer: 'best' })} className="-my-1 block py-1 font-medium hover:underline">
                           On your own: {there.own.title} <ArrowRight className="inline h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                         <span className="block text-muted">
@@ -205,7 +213,7 @@ export function DriverScreen() {
                   setDraft(next);
                   toast(next.paused ? 'Paused. No driver comes until you switch it back on.' : 'Back on from tomorrow.');
                 }}
-                className="h-13 rounded-full border border-line text-[15px] font-medium hover:border-ink/40"
+                className="h-13 rounded-full text-[15px] font-medium bg-ink/6 hover:bg-ink/10"
               >
                 {saved.paused ? 'Resume' : 'Pause (holiday, sick day)'}
               </button>

@@ -67,7 +67,7 @@ function Body({ title, onClose, children, footer }: Omit<Props, 'open'>) {
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-6">{children}</div>
-      {footer && <div className="shrink-0 border-t border-line px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>}
+      {footer && <div className="shrink-0 px-5 pt-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>}
     </div>
   );
 }
@@ -77,16 +77,16 @@ function Body({ title, onClose, children, footer }: Omit<Props, 'open'>) {
 export function Group({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
   return (
-    <div className="mt-4 first:mt-0" role="group" aria-labelledby={id}>
+    <div className="mt-6 first:mt-0" role="group" aria-labelledby={id}>
       <span id={id} className="text-[13px] font-medium">{label}</span>
-      <div className="mt-1.5 flex flex-wrap gap-2">{children}</div>
+      <div className="mt-2.5 flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
 
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
   return (
-    <label className="mt-4 block first:mt-0">
+    <label className="mt-5 block first:mt-0">
       <span className="text-[13px] font-medium">{label}</span>
       <div className="mt-1.5">{children}</div>
       {error ? <span className="mt-1 block text-[13px] text-signal-deep">{error}</span> : hint && <span className="mt-1 block text-[13.5px] text-muted">{hint}</span>}
@@ -94,7 +94,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
   );
 }
 
-export const inputClass = 'h-12 w-full rounded-2xl bg-surface px-4 text-[16px] ring-1 ring-line outline-none focus:ring-2 focus:ring-ink placeholder:text-muted';
+export const inputClass = 'h-12 w-full rounded-2xl bg-surface px-4 text-[16px] outline-none focus:ring-2 focus:ring-ink placeholder:text-muted';
 
 export function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
   return (
@@ -102,7 +102,7 @@ export function Choice({ selected, onClick, children }: { selected: boolean; onC
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-11 rounded-full border px-4 text-[14px] transition-colors ${selected ? 'border-ink bg-ink text-paper' : 'border-line bg-surface hover:border-ink/40'}`}
+      className={`min-h-11 rounded-full px-4 text-[14px] transition-colors ${selected ? 'bg-ink text-paper' : 'bg-surface hover:bg-ink/6'}`}
     >
       {children}
     </button>
@@ -123,5 +123,5 @@ export function PrimaryButton({ children, onClick, disabled, type = 'button', to
 }
 
 export function DemoNote({ children }: { children: ReactNode }) {
-  return <p className="mt-4 rounded-2xl bg-ink/5 px-4 py-3 text-[13.5px] leading-relaxed text-muted">{children}</p>;
+  return <p className="mt-5 text-[13px] leading-relaxed text-muted">{children}</p>;
 }
