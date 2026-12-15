@@ -305,6 +305,16 @@ export interface Report {
 export const reportsStore = createStore<Report[]>('hop.reports', []);
 export const useReports = () => useStore(reportsStore);
 
+/** Who the home-safe check tells if you don't check in. Saved on this phone only. */
+export interface SafeContact {
+  /** Your name, as the contact knows you. */
+  myName: string;
+  name: string;
+  phone: string;
+}
+export const safeContactStore = createStore<SafeContact | null>('hop.safeContact', null);
+export const useSafeContact = () => useStore(safeContactStore);
+
 /** Clears everything the demo account has saved. */
 export function resetDemo() {
   recentStore.set([]);
@@ -325,6 +335,7 @@ export function resetDemo() {
   langStore.set('en');
   chatsStore.set({});
   reportsStore.set([]);
+  safeContactStore.set(null);
 }
 
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

@@ -10,6 +10,8 @@ import { duration } from '../format';
 import { nearestPlace } from '../geo';
 import { HopMap, type MapPoint } from '../HopMap';
 import { buildTrack, jamCost, kmAt, legAt, minutesAt, placeJam, positionAt, remaining, splice, travelled, type Delay } from '../liveTrip';
+import { HomeSafeCard, HomeSafeDialog, SafetyBar } from '../features/HomeSafe';
+import { advance, waiting, type SafeCheck } from '../features/homeSafe';
 import { MapLayout } from '../MapLayout';
 import { isPrefer, planPath } from '../paths';
 import { logTrip, toast, useCowry } from '../store';
@@ -76,12 +78,43 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
   const [avoided, setAvoided] = useState<LngLat | null>(null);
   const [saved, setSaved] = useState(0);
   const [rerouted, setRerouted] = useState(false);
+  const [safe, setSafe] = useState<SafeCheck | null>(null);
+  const [safeSetup, setSafeSetup] = useState(false);
 
   const track = useMemo(() => (legs ? buildTrack(legs, delays) : null), [legs, delays]);
   const depart = plan ? toMinute(plan.departAt) : 0;
   const arrived = !!track && elapsed >= track.totalMinutes;
   const deciding = jam?.status === 'checking' || jam?.status === 'ask' || jam?.status === 'none' || jam?.status === 'error';
-  const running = playing && !arrived && !deciding && !!track;
+  const km = track ? kmAt(track, Math.min(elapsed, track.totalMinutes)) : 0;
+  const here = track ? positionAt(track, km) : null;
+  // Where the phone last shared its location, for the home-safe check's message
+  const lastNear = useMemo(() => (track ? nearestPlace(positionAt(track, km), places)?.place.name : undefined), [track, km, places]);
+  const legIndex = track ? legAt(track, km) : 0;
+  const trail = useMemo(() => (track ? travelled(track, km) : []), [track, km]);
+  const now = depart + elapsed;
+
+  // Home-safe check: moves on by the clock alone, never by GPS. The phone's last
+  // shared location only goes into the contact's message.
+  const advanced = safe && track ? advance(safe, now, depart + track.totalMinutes) : null;
+  const check =
+    advanced?.status === 'alerted' && !advanced.lastSeen && lastNear
+      ? { ...advanced, lastSeen: { near: lastNear, at: Math.min(now, advanced.homeBy + advanced.waitMin) } }
+      : advanced;
+  const set = (change: Partial<SafeCheck>) => check && setSafe({ ...check, ...change });
+  const safeActions = {
+    onHome: () => set({ status: 'home' }),
+    onPause: () => set({ status: 'paused' }),
+    onResume: () => set({ status: 'watching' }),
+    onOff: () => {
+      setSafe(null);
+      toast('Home-safe check turned off.');
+    },
+    onSnooze: () => set({ homeBy: Math.ceil(now) + 15, status: 'watching' }),
+    onClear: () => set({ status: 'cleared' }),
+  };
+
+  // After arrival the clock keeps going while the home-safe check waits for "I'm home"
+  const running = playing && (!arrived || waiting(check)) && !deciding && !!track && !safeSetup;
 
   // The clock: trip minutes go by at the chosen speed
   const onTick = useRef<() => void>(() => {});
@@ -93,11 +126,6 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
     }, TICK_MS);
     return () => clearInterval(id);
   }, [running, speed]);
-
-  const km = track ? kmAt(track, Math.min(elapsed, track.totalMinutes)) : 0;
-  const here = track ? positionAt(track, km) : null;
-  const legIndex = track ? legAt(track, km) : 0;
-  const trail = useMemo(() => (track ? travelled(track, km) : []), [track, km]);
 
   // Report a jam ahead, then ask the server for the best way on from the stop before it
   const reportJam = async () => {
@@ -235,7 +263,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex items-baseline justify-between gap-3">
                 <div className="num text-[30px] leading-none font-light tracking-[-0.02em]">{arrived ? 'Arrived' : `Arrive ${clock(depart + track.totalMinutes)}`}</div>
-                <div className="num shrink-0 text-[13px] text-muted">{clock(depart + Math.min(elapsed, track.totalMinutes))}</div>
+                <div className="num shrink-0 text-[13px] text-muted">{clock(arrived && !safe ? depart + track.totalMinutes : now)}</div>
               </div>
               <div className="num mt-1.5 text-[13px] text-muted">
                 {arrived ? `${plan.to.name} · ${duration(Math.round(track.totalMinutes))}` : `${duration(Math.max(1, Math.round(left)))} · ${(track.totalKm - km).toFixed(1)} km left`}
@@ -321,12 +349,30 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
             )
           )}
 
+          {check && <HomeSafeCard check={check} now={now} clock={clock} {...safeActions} />}
+
           {stayed && !arrived && (
             <p className="mt-3 flex items-start gap-2 rounded-2xl bg-[#E5484D]/10 px-4 py-3 text-[13px] text-ink">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#E5484D]" aria-hidden="true" />
               Staying on your way through the jam near {stayed.near}. It adds about {stayed.cost} min, already in your arrival time.
             </p>
           )}
+
+          <SafetyBar
+            check={check}
+            onSetUp={() => setSafeSetup(true)}
+            share={{ from: plan.from.name, to: plan.to.name, arrive: clock(depart + track.totalMinutes), near: arrived ? undefined : lastNear }}
+          />
+          <HomeSafeDialog
+            open={safeSetup}
+            onClose={() => setSafeSetup(false)}
+            arriveAt={depart + track.totalMinutes}
+            clock={clock}
+            onStart={(c) => {
+              setSafe({ ...c, status: 'watching' });
+              toast(`Home-safe check on. Tap “I’m home” by ${clock(c.homeBy)}.`);
+            }}
+          />
 
           <h2 className="mt-6 text-[15px] font-semibold">Your route</h2>
           <ol className="mt-2 space-y-1">
@@ -342,7 +388,7 @@ export function TripScreen({ params }: { params: URLSearchParams }) {
           </ol>
 
           <p className="mt-5 text-[12px] leading-relaxed text-muted">
-            Demo drive: the trip plays back at {speed}× speed from {plan.departAt}, with simulated traffic. A jam appears on the road ahead to show how Hop reroutes you. On a real trip, Hop would follow your phone’s location.
+            Demo drive: the trip plays back at {speed}× speed from {plan.departAt}, with simulated traffic. A jam appears on the road ahead to show how Hop reroutes you. On a real trip, Hop would follow your phone’s location. With the home-safe check on, the clock keeps running after you arrive so you can see what happens if you don’t tap “I’m home”.
           </p>
           <button type="button" onClick={() => navigate(back)} className="mt-2 -ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[14px] text-muted hover:text-ink">
             <Route className="h-4 w-4" /> End trip
