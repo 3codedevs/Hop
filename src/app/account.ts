@@ -54,7 +54,12 @@ export const validCode = (code: string) => /^\d{6,10}$/.test(code.trim());
 
 export async function sendCode(email: string) {
   if (!supabase) throw new Error('Accounts aren’t set up yet.');
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+  // The email has a code (once the template shows {{ .Token }}) and a link. The link
+  // brings you back to Account, where Supabase finishes signing you in from the URL.
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/app/account` },
+  });
   if (error) throw new Error(friendly(error.message));
 }
 

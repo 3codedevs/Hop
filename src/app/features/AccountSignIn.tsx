@@ -129,7 +129,7 @@ function SignInDialog({ open, onClose }: { open: boolean; onClose: () => void })
       ) : (
         <form onSubmit={verify} noValidate>
           <p className="text-[15px] leading-relaxed">
-            We sent a code to <span className="font-semibold">{email.trim()}</span>. It can take a minute to arrive. Check spam too.
+            We emailed <span className="font-semibold">{email.trim()}</span>. Tap the link in the email on this phone, or type the code if the email has one. It can take a minute to arrive. Check spam too.
           </p>
           <Field label="Code" error={error}>
             <input
