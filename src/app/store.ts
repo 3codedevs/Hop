@@ -316,6 +316,10 @@ export const safeContactStore = createStore<SafeContact | null>('hop.safeContact
 export const useSafeContact = () => useStore(safeContactStore);
 
 /** Clears everything the demo account has saved. */
+// Location: Hop asks once, explains why, and only then lets the browser ask
+export const locationOkStore = createStore<boolean>('hop.locationOk', false);
+export const useLocationOk = () => useStore(locationOkStore);
+
 export function resetDemo() {
   recentStore.set([]);
   roleStore.set('commuter');
@@ -336,6 +340,19 @@ export function resetDemo() {
   chatsStore.set({});
   reportsStore.set([]);
   safeContactStore.set(null);
+}
+
+/** Everything Hop keeps on this phone, gone: demo data, settings and choices. */
+export function deleteLocalData() {
+  resetDemo();
+  themeStore.set('system');
+  cowryStore.set(true);
+  locationOkStore.set(false);
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('hop.')) localStorage.removeItem(k);
+  } catch {
+    /* storage blocked: the stores above are already cleared */
+  }
 }
 
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { cowryStore, langStore, notifyStore, savedPlacesStore, savedRoutesStore, themeStore, type Lang, type SavedPlaces, type SavedRoute, type ThemePref } from './store';
+import { cowryStore, deleteLocalData, langStore, notifyStore, savedPlacesStore, savedRoutesStore, themeStore, type Lang, type SavedPlaces, type SavedRoute, type ThemePref } from './store';
 
 /**
  * Hop accounts (phase 1, task 3).
@@ -72,6 +72,22 @@ export async function checkCode(email: string, code: string) {
 export async function signOut() {
   // Saved things stay on this phone after signing out; they're just no longer synced
   await supabase?.auth.signOut();
+}
+
+/**
+ * Delete the account and everything in it, then everything Hop keeps on this phone.
+ * Signed out, this just clears the phone.
+ */
+export async function deleteMyData() {
+  if (supabase && state.user) {
+    clearTimeout(timer);
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) throw new Error(friendly(error.message));
+    // The account is gone, so only the session on this phone needs clearing
+    await supabase.auth.signOut({ scope: 'local' });
+    setState({ user: null, sync: 'idle' });
+  }
+  deleteLocalData();
 }
 
 function friendly(message: string) {

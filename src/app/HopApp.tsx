@@ -12,6 +12,7 @@ import { CarScreen } from './screens/CarScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { MapScreen } from './screens/MapScreen';
 import { PlanScreen } from './screens/PlanScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
 import { RentScreen } from './screens/RentScreen';
 import { TripScreen } from './screens/TripScreen';
 import { TripsScreen } from './screens/TripsScreen';
@@ -41,6 +42,7 @@ const ROUTES: Record<string, { tab: Tab; title: string }> = {
   '/app/trips': { tab: 'trips', title: 'Your trips' },
   '/app/account': { tab: 'account', title: 'Account' },
   '/app/admin': { tab: 'account', title: 'Staff dashboard' },
+  '/app/privacy': { tab: 'account', title: 'Privacy' },
 };
 
 
@@ -80,6 +82,7 @@ export default function HopApp() {
     case '/app/trips': screen = <TripsScreen />; break;
     case '/app/account': screen = <AccountScreen />; break;
     case '/app/admin': screen = <AdminScreen />; break;
+    case '/app/privacy': screen = <PrivacyScreen />; break;
     default: screen = <HomeScreen params={q} />;
   }
 

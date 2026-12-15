@@ -132,6 +132,7 @@ export function FaqAndFooter() {
 
           <div className="caption flex flex-wrap justify-between gap-4 border-t border-white/10 py-6 text-chalk/45">
             <span>© 2026 Hop · Concept prototype</span>
+            <Link to="/app/privacy" className="underline-offset-2 hover:text-chalk hover:underline">Privacy</Link>
             <span>Paystack test mode · Estimates labelled</span>
           </div>
         </div>
