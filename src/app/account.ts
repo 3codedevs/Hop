@@ -206,7 +206,36 @@ async function pushAll(userId: string) {
   await must(sb.from('settings').upsert({ ...settingsNow(), user_id: userId, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }));
 }
 
-/** After signing in: merge the account with this phone, save the result to both. */
+// Two small notes kept on this phone so a sign-in knows what it's looking at:
+//  OWNER: whose account the saved things on this phone were last synced with.
+//  DIRTY: something changed on this phone that the account hasn't received yet.
+const OWNER = 'hop.accountOwner';
+const DIRTY = 'hop.accountDirty';
+const readNote = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const writeNote = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* storage blocked or full */
+  }
+};
+
+/**
+ * After signing in, work out which side wins:
+ *  - First time anyone signs in on this phone: keep everything from both sides,
+ *    so nobody loses what they saved before making an account.
+ *  - Same person as last time: the account wins, so something deleted on another
+ *    phone stays deleted. The exception is changes made here that haven't reached
+ *    the account yet (offline, or while logged out): those win and are sent up.
+ *  - A different person than last time (a shared phone): the account wins and
+ *    the last person's places are never copied into this one.
+ */
 async function syncOnSignIn(userId: string) {
   if (!supabase) return;
   const sb = supabase;
@@ -221,8 +250,18 @@ async function syncOnSignIn(userId: string) {
     const cloudTrips = (tripRows as TripRow[]).map((r) => ({ from: r.from_place, to: r.to_place, t: r.leave_at }));
     const cloudSettings = ((settingsRows as SettingsRow[])[0] ?? null) as SettingsRow | null;
 
-    applyLocally(mergePlaces(cloudPlaces, savedPlacesStore.get()), mergeTrips(cloudTrips, savedRoutesStore.get()), cloudSettings);
-    await pushAll(userId);
+    const owner = readNote(OWNER);
+    const unsent = readNote(DIRTY) === 'yes';
+    if (!owner) {
+      applyLocally(mergePlaces(cloudPlaces, savedPlacesStore.get()), mergeTrips(cloudTrips, savedRoutesStore.get()), cloudSettings);
+      await pushAll(userId);
+    } else if (owner === userId && unsent) {
+      await pushAll(userId);
+    } else {
+      applyLocally(cloudPlaces, cloudTrips, cloudSettings);
+    }
+    writeNote(OWNER, userId);
+    writeNote(DIRTY, 'no');
     setState({ sync: 'synced' });
   } catch {
     setState({ sync: 'error' });
@@ -232,14 +271,23 @@ async function syncOnSignIn(userId: string) {
 // ---------------------------------------------------------------- keep syncing while signed in
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** Counts changes made here, so a push can tell whether anything new came in while it ran. */
+let changes = 0;
 function schedulePush() {
+  if (applying) return;
+  changes++;
+  writeNote(DIRTY, 'yes');
   const user = state.user;
-  if (applying || !user) return;
+  if (!user) return;
   clearTimeout(timer);
   timer = setTimeout(async () => {
+    // Logged out, or someone else logged in, since this was scheduled
+    if (state.user?.id !== user.id) return;
+    const seen = changes;
     setState({ sync: 'syncing' });
     try {
       await pushAll(user.id);
+      if (seen === changes) writeNote(DIRTY, 'no');
       setState({ sync: 'synced' });
     } catch {
       setState({ sync: 'error' });
@@ -255,6 +303,8 @@ if (supabase) {
   supabase.auth.onAuthStateChange((event, session) => {
     const user = session?.user ? { id: session.user.id, email: session.user.email ?? '' } : null;
     const changed = user?.id !== state.user?.id;
+    // A push still waiting when someone logs out would only fail
+    if (!user) clearTimeout(timer);
     setState({ user, ready: true, ...(user ? {} : { sync: 'idle' as SyncState }) });
     // Don't call Supabase inside this callback (it can deadlock); start the sync just after
     if (user && (changed || event === 'SIGNED_IN')) setTimeout(() => void syncOnSignIn(user.id), 0);
