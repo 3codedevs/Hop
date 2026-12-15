@@ -1,0 +1,242 @@
+import { useSyncExternalStore } from 'react';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { cowryStore, langStore, notifyStore, savedPlacesStore, savedRoutesStore, themeStore, type Lang, type SavedPlaces, type SavedRoute, type ThemePref } from './store';
+
+/**
+ * Hop accounts (phase 1, task 3).
+ *
+ * Without VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, Hop stays a
+ * device-only demo, exactly as before. With them, people can sign in with an
+ * email code, and their saved places, saved trips and settings follow them to
+ * any phone. On first sign-in, whatever is already saved in this browser is
+ * moved into the account, so nobody loses anything.
+ */
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
+export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null;
+export const accountsOn = !!supabase;
+
+// ---------------------------------------------------------------- who is signed in
+
+export interface AccountUser {
+  id: string;
+  email: string;
+}
+export type SyncState = 'idle' | 'syncing' | 'synced' | 'error';
+
+interface AccountState {
+  user: AccountUser | null;
+  sync: SyncState;
+  /** False until Supabase has said whether there's a saved session. */
+  ready: boolean;
+}
+
+let state: AccountState = { user: null, sync: 'idle', ready: !supabase };
+const listeners = new Set<() => void>();
+const setState = (next: Partial<AccountState>) => {
+  state = { ...state, ...next };
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+export const useAccount = () => useSyncExternalStore(subscribe, () => state);
+
+// ---------------------------------------------------------------- sign in with an email code
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const validEmail = (email: string) => EMAIL.test(email.trim());
+/** Supabase codes are 6 digits by default (the project can set up to 10). */
+export const validCode = (code: string) => /^\d{6,10}$/.test(code.trim());
+
+export async function sendCode(email: string) {
+  if (!supabase) throw new Error('Accounts aren’t set up yet.');
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+  if (error) throw new Error(friendly(error.message));
+}
+
+export async function checkCode(email: string, code: string) {
+  if (!supabase) throw new Error('Accounts aren’t set up yet.');
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+  if (error) throw new Error(friendly(error.message));
+}
+
+export async function signOut() {
+  // Saved things stay on this phone after signing out; they're just no longer synced
+  await supabase?.auth.signOut();
+}
+
+function friendly(message: string) {
+  const m = message.toLowerCase();
+  if (m.includes('expired') || m.includes('invalid')) return 'That code didn’t work. It may have expired, so ask for a new one.';
+  if (m.includes('rate') || m.includes('seconds')) return 'Please wait a minute before asking for another code.';
+  if (m.includes('fetch') || m.includes('network')) return 'Hop couldn’t connect. Check your data and try again.';
+  return 'Something went wrong. Please try again.';
+}
+
+// ---------------------------------------------------------------- moving data between this phone and the account
+
+interface PlaceRow {
+  id?: string;
+  kind: 'home' | 'work' | 'other';
+  label: string;
+  place_id: string;
+}
+interface TripRow {
+  id?: string;
+  from_place: string;
+  to_place: string;
+  leave_at: string;
+}
+interface SettingsRow {
+  theme: ThemePref;
+  lang: Lang;
+  cowry: boolean;
+  notify_jams: boolean;
+  notify_leave: boolean;
+  notify_bookings: boolean;
+}
+
+const HOME = 'Home';
+const WORK = 'Work';
+
+export function placesToRows(p: SavedPlaces): PlaceRow[] {
+  const rows: PlaceRow[] = [];
+  if (p.home) rows.push({ kind: 'home', label: HOME, place_id: p.home });
+  if (p.work) rows.push({ kind: 'work', label: WORK, place_id: p.work });
+  for (const o of p.others) rows.push({ kind: 'other', label: o.label, place_id: o.placeId });
+  return rows;
+}
+export function rowsToPlaces(rows: PlaceRow[]): SavedPlaces {
+  return {
+    home: rows.find((r) => r.kind === 'home')?.place_id,
+    work: rows.find((r) => r.kind === 'work')?.place_id,
+    others: rows.filter((r) => r.kind === 'other').map((r) => ({ label: r.label, placeId: r.place_id })),
+  };
+}
+
+/**
+ * First sign-in on a phone: keep everything from both sides. The account's home
+ * and work win if both have one (they were set on purpose, maybe on another
+ * phone); every other place and saved trip from either side is kept.
+ */
+export function mergePlaces(cloud: SavedPlaces, local: SavedPlaces): SavedPlaces {
+  const others = [...cloud.others];
+  for (const o of local.others) if (!others.some((x) => x.label === o.label)) others.push(o);
+  return { home: cloud.home ?? local.home, work: cloud.work ?? local.work, others };
+}
+export function mergeTrips(cloud: SavedRoute[], local: SavedRoute[]): SavedRoute[] {
+  const out = [...cloud];
+  for (const r of local) if (!out.some((x) => x.from === r.from && x.to === r.to)) out.push(r);
+  return out;
+}
+
+const settingsNow = (): SettingsRow => {
+  const n = notifyStore.get();
+  return { theme: themeStore.get(), lang: langStore.get(), cowry: cowryStore.get(), notify_jams: n.jams, notify_leave: n.leave, notify_bookings: n.bookings };
+};
+
+// While cloud data is being written into the local stores, don't send it straight back
+let applying = false;
+function applyLocally(places: SavedPlaces, trips: SavedRoute[], settings: SettingsRow | null) {
+  applying = true;
+  try {
+    savedPlacesStore.set(places);
+    savedRoutesStore.set(trips);
+    if (settings) {
+      themeStore.set(settings.theme);
+      langStore.set(settings.lang);
+      cowryStore.set(settings.cowry);
+      notifyStore.set({ jams: settings.notify_jams, leave: settings.notify_leave, bookings: settings.notify_bookings });
+    }
+  } finally {
+    applying = false;
+  }
+}
+
+async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>) {
+  const { data, error } = await p;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Make the account match this phone: add or update what's here, then remove what isn't. */
+async function pushAll(userId: string) {
+  if (!supabase) return;
+  const sb = supabase;
+  const places = placesToRows(savedPlacesStore.get()).map((r) => ({ ...r, user_id: userId }));
+  const trips = savedRoutesStore.get().map((r) => ({ from_place: r.from, to_place: r.to, leave_at: r.t, user_id: userId }));
+
+  // Home and work can only be one each, so clear a changed one before writing the new one
+  const existing = await must(sb.from('saved_places').select('id, kind, label, place_id'));
+  const keepPlace = (r: PlaceRow) => places.some((p) => p.kind === r.kind && p.label === r.label);
+  const gonePlaces = (existing as PlaceRow[]).filter((r) => !keepPlace(r)).map((r) => r.id as string);
+  if (gonePlaces.length) await must(sb.from('saved_places').delete().in('id', gonePlaces));
+  if (places.length) await must(sb.from('saved_places').upsert(places, { onConflict: 'user_id,kind,label' }));
+
+  const existingTrips = (await must(sb.from('saved_trips').select('id, from_place, to_place, leave_at'))) as TripRow[];
+  const goneTrips = existingTrips.filter((r) => !trips.some((t) => t.from_place === r.from_place && t.to_place === r.to_place)).map((r) => r.id as string);
+  if (goneTrips.length) await must(sb.from('saved_trips').delete().in('id', goneTrips));
+  if (trips.length) await must(sb.from('saved_trips').upsert(trips, { onConflict: 'user_id,from_place,to_place' }));
+
+  await must(sb.from('settings').upsert({ ...settingsNow(), user_id: userId, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }));
+}
+
+/** After signing in: merge the account with this phone, save the result to both. */
+async function syncOnSignIn(userId: string) {
+  if (!supabase) return;
+  const sb = supabase;
+  setState({ sync: 'syncing' });
+  try {
+    const [placeRows, tripRows, settingsRows] = await Promise.all([
+      must(sb.from('saved_places').select('kind, label, place_id')),
+      must(sb.from('saved_trips').select('from_place, to_place, leave_at').order('created_at')),
+      must(sb.from('settings').select('theme, lang, cowry, notify_jams, notify_leave, notify_bookings')),
+    ]);
+    const cloudPlaces = rowsToPlaces(placeRows as PlaceRow[]);
+    const cloudTrips = (tripRows as TripRow[]).map((r) => ({ from: r.from_place, to: r.to_place, t: r.leave_at }));
+    const cloudSettings = ((settingsRows as SettingsRow[])[0] ?? null) as SettingsRow | null;
+
+    applyLocally(mergePlaces(cloudPlaces, savedPlacesStore.get()), mergeTrips(cloudTrips, savedRoutesStore.get()), cloudSettings);
+    await pushAll(userId);
+    setState({ sync: 'synced' });
+  } catch {
+    setState({ sync: 'error' });
+  }
+}
+
+// ---------------------------------------------------------------- keep syncing while signed in
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+function schedulePush() {
+  const user = state.user;
+  if (applying || !user) return;
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    setState({ sync: 'syncing' });
+    try {
+      await pushAll(user.id);
+      setState({ sync: 'synced' });
+    } catch {
+      setState({ sync: 'error' });
+    }
+  }, 800);
+}
+
+/** Retry after a failed sync, e.g. once the phone is back online. */
+export const retrySync = () => state.user && void syncOnSignIn(state.user.id);
+
+if (supabase) {
+  for (const s of [savedPlacesStore, savedRoutesStore, themeStore, langStore, cowryStore, notifyStore]) s.subscribe(schedulePush);
+  supabase.auth.onAuthStateChange((event, session) => {
+    const user = session?.user ? { id: session.user.id, email: session.user.email ?? '' } : null;
+    const changed = user?.id !== state.user?.id;
+    setState({ user, ready: true, ...(user ? {} : { sync: 'idle' as SyncState }) });
+    // Don't call Supabase inside this callback (it can deadlock); start the sync just after
+    if (user && (changed || event === 'SIGNED_IN')) setTimeout(() => void syncOnSignIn(user.id), 0);
+  });
+  window.addEventListener('online', () => state.sync === 'error' && retrySync());
+}
