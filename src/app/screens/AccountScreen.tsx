@@ -5,6 +5,7 @@ import { usePlaces } from '../api';
 import { CardsDialog, LanguageDialog, ListCarDialog, NotificationsDialog, PayoutDialog, VerifyDialog } from '../features/AccountDialogs';
 import { AccountSignIn } from '../features/AccountSignIn';
 import { OwnerRequests } from '../features/OwnerRequests';
+import { PrivacyRows } from '../features/Privacy';
 import { SavedPlaceRows } from '../features/SavedPlaces';
 import { naira } from '../format';
 import { LANGS } from '../i18n';
@@ -157,6 +158,10 @@ export function AccountScreen() {
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset demo data
         </button>
+      </Section>
+
+      <Section title="Privacy">
+        <PrivacyRows />
       </Section>
 
       <section className="mt-8">

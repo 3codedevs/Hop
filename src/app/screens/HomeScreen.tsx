@@ -11,8 +11,9 @@ import { MapLayout } from '../MapLayout';
 import { DEMO_TRIP, POPULAR_TRIPS, PREFS, airportPath, dayPath, isPrefer, planPath } from '../paths';
 import { PlacePicker } from '../PlacePicker';
 import { locateNearest, locatedMessage } from '../location';
-import { toast, useCowry, useRecent } from '../store';
+import { locationOkStore, toast, useCowry, useRecent } from '../store';
 import { useNetwork } from '../traffic';
+import { LocationAskDialog } from '../features/Privacy';
 import { SavedPlaceChips } from '../features/SavedPlaces';
 import { useStrings } from '../i18n';
 
@@ -48,8 +49,13 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
   const cowry = useCowry();
   const [locating, setLocating] = useState(false);
 
+  const [askLocation, setAskLocation] = useState(false);
+
   const locateMe = async () => {
     setPicking(null);
+    // Explain first; the browser's own prompt only comes after a yes
+    if (!locationOkStore.get()) return setAskLocation(true);
+    setAskLocation(false);
     setLocating(true);
     const r = await locateNearest(places);
     setLocating(false);
@@ -254,6 +260,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
         onClose={() => setPicking(null)}
         onLocate={picking === 'from' ? () => void locateMe() : undefined}
       />
+      <LocationAskDialog open={askLocation} onAllow={() => void locateMe()} onClose={() => setAskLocation(false)} />
     </>
   );
 }

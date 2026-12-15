@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CloudCheck, CloudOff, LoaderCircle, LogOut, Mail } from 'lucide-react';
+import { Link } from '../../components/Link';
 import { accountsOn, checkCode, retrySync, sendCode, signOut, useAccount, validCode, validEmail } from '../account';
 import { DemoNote, Dialog, Field, inputClass, PrimaryButton } from '../Dialog';
 import { toast } from '../store';
@@ -124,7 +125,10 @@ function SignInDialog({ open, onClose }: { open: boolean; onClose: () => void })
           <Field label="Email" error={error}>
             <input className={inputClass} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ada@example.com" autoFocus />
           </Field>
-          <DemoNote>Anything you’ve already saved on this phone moves into your account when you sign in.</DemoNote>
+          <DemoNote>
+            Anything you’ve already saved on this phone moves into your account when you sign in. Hop keeps your email, saved places, saved trips and settings, and you can delete them any time.{' '}
+            <Link to="/app/privacy" onClick={close} className="underline underline-offset-2">How Hop uses your data</Link>
+          </DemoNote>
         </form>
       ) : (
         <form onSubmit={verify} noValidate>
