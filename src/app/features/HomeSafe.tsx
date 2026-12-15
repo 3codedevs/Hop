@@ -4,7 +4,7 @@ import { BellOff, Check, HeartHandshake, MessageSquareText, Pause, Phone, Play, 
 import { EASE } from '../../lib/ui';
 import { Choice, DemoNote, Dialog, Field, Group, inputClass, PrimaryButton } from '../Dialog';
 import { safeContactStore, toast, useSafeContact, type SafeContact } from '../store';
-import { alertText, BUFFERS, clearText, EMERGENCY, firstName, WAITS, type SafeCheck } from './homeSafe';
+import { alertText, BUFFERS, clearText, EMERGENCY, firstName, WAITS, type SafeCheck } from './homeSafeCheck';
 
 // ---------------------------------------------------------------- setup
 

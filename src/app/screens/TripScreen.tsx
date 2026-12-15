@@ -11,7 +11,7 @@ import { nearestPlace } from '../geo';
 import { HopMap, type MapPoint } from '../HopMap';
 import { buildTrack, jamCost, kmAt, legAt, minutesAt, placeJam, positionAt, remaining, splice, travelled, type Delay } from '../liveTrip';
 import { HomeSafeCard, HomeSafeDialog, SafetyBar } from '../features/HomeSafe';
-import { advance, waiting, type SafeCheck } from '../features/homeSafe';
+import { advance, waiting, type SafeCheck } from '../features/homeSafeCheck';
 import { MapLayout } from '../MapLayout';
 import { isPrefer, planPath } from '../paths';
 import { logTrip, toast, useCowry } from '../store';
