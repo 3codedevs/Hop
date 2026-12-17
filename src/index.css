@@ -13,7 +13,7 @@
   --color-ink: #0E0F0C;
   --color-paper: #F3F1EC;
   --color-surface: #FFFFFF;
-  --color-muted: #6B6B65;
+  --color-muted: #5E5E58;
   --color-line: rgb(14 15 12 / 0.12);
   --color-signal: #FF5A1F;
   --color-signal-deep: #C93C0A;
@@ -214,20 +214,65 @@ input[type="range"].hop-range::-moz-range-thumb {
   font-size: 15px;
 }
 
+/* The app: white surfaces sit on paper with no outlines, so hairlines can be very light */
+.hop-app {
+  --color-line: rgb(14 15 12 / 0.07);
+}
+
+/* A field whose wrapper already shows focus */
+.hop-app .hop-bare:focus-visible {
+  outline: none;
+}
+
+/* An on/off switch, drawn on a normal checkbox so it keeps its keyboard and screen-reader behaviour */
+.hop-switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 50px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(14 15 12 / 0.16);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.hop-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(14 15 12 / 0.2);
+  transition: transform 0.25s var(--ease-expo);
+}
+.hop-switch:checked {
+  background: var(--color-signal);
+}
+.hop-switch:checked::after {
+  transform: translateX(20px);
+}
+/* The chosen half of a two- or three-way switch has to stand out from its dark track */
+.hop-dark .bg-surface.shadow-sm {
+  background: #3A3935;
+}
+.hop-dark .hop-switch:not(:checked) {
+  background: rgb(255 255 255 / 0.2);
+}
+
 /* App dark theme: near-black, not pure black; higher surfaces are lighter */
 .hop-dark {
   --color-paper: #121211;
   --color-surface: #1C1C1A;
   --color-ink: #ECEAE4;
-  --color-muted: #9E9B93;
-  --color-line: rgb(255 255 255 / 0.1);
+  --color-muted: #ABA8A0;
+  --color-line: rgb(255 255 255 / 0.08);
   --color-night: #262522;
   --color-signal-deep: #FF7A45;
   --color-go: #3CC08A;
   color-scheme: dark;
-}
-.hop-dark .hop-paper .maplibregl-ctrl-group {
-  background: rgb(28 28 26 / 0.95);
 }
 .hop-dark .hop-paper .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
   filter: invert(1) opacity(0.8);
@@ -236,13 +281,17 @@ input[type="range"].hop-range::-moz-range-thumb {
   background: rgb(18 18 17 / 0.85) !important;
 }
 .hop-dark input[type="range"].hop-range-light {
-  background: rgb(255 255 255 / 0.16);
+  background-color: rgb(255 255 255 / 0.16);
 }
 
 /* The same slider on light surfaces */
 input[type="range"].hop-range-light {
-  height: 4px;
-  background: rgb(14 15 12 / 0.14);
+  /* A thin line to look at, 32px tall to grab */
+  box-sizing: border-box;
+  height: 32px;
+  padding-block: 14px;
+  margin-block: 2px -14px;
+  background: rgb(14 15 12 / 0.14) content-box;
 }
 input[type="range"].hop-range-light::-webkit-slider-thumb {
   border-color: var(--color-surface);
@@ -253,19 +302,27 @@ input[type="range"].hop-range-light::-moz-range-thumb {
 }
 
 /* Hop's paper map: light controls that sit on the printed-map colours */
-.hop-paper .maplibregl-ctrl-group {
-  background: rgb(255 255 255 / 0.95);
-  border: 1px solid var(--color-line);
-  border-radius: 14px;
-  box-shadow: 0 6px 18px -10px rgb(14 15 12 / 0.35);
+.hop-paper .maplibregl-ctrl-group:not(:empty) {
+  background: var(--color-surface);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 2px 14px rgb(14 15 12 / 0.1);
   overflow: hidden;
 }
 .hop-paper .maplibregl-ctrl-group button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 }
 .hop-paper .maplibregl-ctrl-group button + button {
-  border-top: 1px solid var(--color-line);
+  border-top: 0;
+}
+/* Under the layers button, which the app draws itself */
+.hop-paper .maplibregl-ctrl-top-right {
+  top: 64px;
+  right: 12px;
+}
+.hop-paper .maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 0 0 8px;
 }
 .hop-paper .maplibregl-ctrl-attrib {
   background: rgb(243 241 236 / 0.85) !important;

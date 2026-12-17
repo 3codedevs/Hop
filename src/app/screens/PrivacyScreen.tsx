@@ -16,7 +16,7 @@ export function PrivacyScreen() {
       <h1 className="mt-2 font-serif text-[40px] leading-[1.05] font-normal tracking-[-0.02em]">Privacy</h1>
       <p className="mt-2 text-[14px] text-muted">Last changed {UPDATED}</p>
 
-      <div className="mt-6 rounded-[20px] bg-surface p-5 text-[15px] leading-relaxed ring-1 ring-line">
+      <div className="mt-6 rounded-[20px] bg-surface p-5 text-[15px] leading-relaxed">
         <p className="font-semibold">The short version</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>You need an account to plan a trip. The live map and car rental work without one, and then everything stays on your phone.</li>

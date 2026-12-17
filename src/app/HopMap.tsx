@@ -9,6 +9,7 @@ import { lagosNow } from './format';
 import { arc, cumulative, slicePath } from './geo';
 import type { MapPadding } from './MapLayout';
 import { useDark } from './store';
+import { Check, Layers as LayersIcon } from 'lucide-react';
 
 export interface MapPoint {
   lngLat: LngLat;
@@ -33,9 +34,9 @@ const LAYER_GROUPS: Record<LayerKey, string[]> = {
 /** A few fixed views instead of a wall of checkboxes, so the map never shows every colour at once. */
 export type MapView = 'clean' | 'traffic' | 'transit' | 'all';
 const VIEWS: { id: MapView; label: string; layers: Layers }[] = [
-  { id: 'clean', label: 'Clean', layers: { traffic: false, brt: false, rail: false, danfo: false, stations: false, landmarks: true } },
+  { id: 'clean', label: 'Map', layers: { traffic: false, brt: false, rail: false, danfo: false, stations: false, landmarks: true } },
   { id: 'traffic', label: 'Traffic', layers: { traffic: true, brt: false, rail: false, danfo: false, stations: false, landmarks: true } },
-  { id: 'transit', label: 'Transit', layers: { traffic: false, brt: true, rail: true, danfo: false, stations: true, landmarks: false } },
+  { id: 'transit', label: 'Buses', layers: { traffic: false, brt: true, rail: true, danfo: false, stations: true, landmarks: false } },
   { id: 'all', label: 'All', layers: { traffic: true, brt: true, rail: true, danfo: true, stations: true, landmarks: true } },
 ];
 
@@ -125,6 +126,8 @@ interface Props {
   padding?: MapPadding;
   /** Which view the map opens in. */
   view?: MapView;
+  /** Show every view as a switch on the map, instead of behind the layers button. */
+  switcher?: boolean;
   /** With two points and no route yet, draw an arc between them. */
   connect?: boolean;
   /** The part of the trip already travelled, drawn grey over the route. */
@@ -146,7 +149,7 @@ export function HopMap(props: Props) {
   return <MapCanvas key={dark ? 'dark' : 'light'} dark={dark} {...props} />;
 }
 
-function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, dark, view: initialView = 'traffic', connect = false, trail = NO_PATH, ghost = NO_PATH, proposal = NO_PATH, vehicle = null, jam = null }: Props & { dark: boolean }) {
+function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, dark, view: initialView = 'traffic', switcher = false, connect = false, trail = NO_PATH, ghost = NO_PATH, proposal = NO_PATH, vehicle = null, jam = null }: Props & { dark: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const mlRef = useRef<typeof import('maplibre-gl') | null>(null);
@@ -191,8 +194,9 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
           attributionControl: { compact: true },
         });
         map.touchZoomRotate.disableRotation();
-        map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
         map.addControl(new ml.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 14 } }), 'top-right');
+        // Phones pinch or double-tap to zoom, so only bigger screens get the buttons
+        if (window.matchMedia('(min-width: 1024px)').matches) map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
 
         const m = map;
         m.on('load', () => {
@@ -387,35 +391,91 @@ function MapCanvas({ legs = NO_LEGS, points = NO_POINTS, time, padding = EDGE, d
       {failed ? (
         <p className="absolute inset-0 grid place-items-center p-6 text-center text-[14px] text-muted">The map needs WebGL, which this browser has turned off.</p>
       ) : (
-        <div className="absolute top-2.5 right-[62px] z-10 flex flex-col items-end">
-          <div className="flex rounded-[14px] border border-line bg-surface/95 p-0.5 shadow-[0_6px_18px_-10px_rgb(14_15_12/0.35)]" role="group" aria-label="Map view">
-            {VIEWS.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                aria-pressed={view === v.id}
-                onClick={() => setView(v.id)}
-                className={`h-9 rounded-[11px] px-2.5 text-[12.5px] font-medium transition-colors ${view === v.id ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-          {layers.traffic && net && (
-            <div className="pointer-events-none mt-2 flex items-center gap-2 rounded-full border border-line bg-surface/95 px-3 py-1.5 text-[11.5px] text-ink shadow-sm">
-              <span className="num text-muted">Traffic {net.at} · simulated</span>
-              {(Object.keys(TRAFFIC_COLORS) as TrafficLevel[]).map((lvl) => (
-                <span key={lvl} className="h-2 w-2 rounded-full" style={{ background: TRAFFIC_COLORS[lvl] }} title={TRAFFIC_LABEL[lvl]} />
+        <>
+          {switcher ? (
+            <div className="absolute top-3 right-3 z-10 flex h-11 items-center rounded-full bg-surface p-1 shadow-[0_2px_14px_rgb(14_15_12/0.1)]" role="group" aria-label="Map view">
+              {VIEWS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  aria-pressed={view === v.id}
+                  onClick={() => setView(v.id)}
+                  className={`relative h-9 min-w-11 rounded-full px-3 text-[13.5px] transition-colors after:absolute after:inset-x-0 after:-inset-y-1 ${view === v.id ? 'bg-ink/8 font-semibold text-ink' : 'text-muted hover:text-ink'}`}
+                >
+                  {v.label}
+                </button>
               ))}
             </div>
+          ) : (
+            <ViewMenu view={view} onView={setView} />
           )}
-          {view === 'transit' && (
-            <div className="pointer-events-none mt-2 flex items-center gap-3 rounded-full border border-line bg-surface/95 px-3 py-1.5 text-[11.5px] text-ink shadow-sm">
-              <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#FF5A1F]" />BRT-only lane</span>
-              <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#D7263D]" />Red Line</span>
-              <span className="flex items-center gap-1.5"><span className="h-1.5 w-4 rounded-full bg-[#2563EB]" />Blue Line</span>
+          {view !== 'clean' && (
+            <div className="pointer-events-none absolute top-[68px] right-[64px] z-[5] flex h-9 items-center gap-3 rounded-full bg-surface px-3.5 text-[12px] text-ink shadow-[0_2px_14px_rgb(14_15_12/0.1)]">
+              {view === 'transit'
+                ? TRANSIT_KEY.map(([color, label]) => <Key key={label} color={color} label={label} />)
+                : (Object.keys(TRAFFIC_COLORS) as TrafficLevel[]).map((lvl) => <Key key={lvl} color={TRAFFIC_COLORS[lvl]} label={TRAFFIC_LABEL[lvl]} />)}
             </div>
           )}
+        </>
+      )}
+    </div>
+  );
+}
+
+const TRANSIT_KEY = [['#FF5A1F', 'BRT'], ['#D7263D', 'Red Line'], ['#2563EB', 'Blue Line']] as const;
+
+function Key({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+/** One quiet button on the map; the views open beside it. */
+function ViewMenu({ view, onView }: { view: MapView; onView: (v: MapView) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className="absolute top-3 right-3 z-10">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label="Choose what the map shows"
+        className={`hop-press grid h-11 w-11 place-items-center rounded-full bg-surface shadow-[0_2px_14px_rgb(14_15_12/0.1)] ${view === 'clean' ? '' : 'text-signal-deep'}`}
+      >
+        <LayersIcon className="h-5 w-5" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="absolute top-0 right-[52px] w-44 rounded-[22px] bg-surface p-1.5 shadow-[0_8px_32px_rgb(14_15_12/0.16)]" role="group" aria-label="Map view">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => {
+                onView(v.id);
+                setOpen(false);
+              }}
+              className="flex min-h-11 w-full items-center justify-between rounded-2xl px-3.5 text-left text-[15px] hover:bg-ink/4"
+            >
+              {v.label}
+              {view === v.id && <Check className="h-4 w-4 text-signal-deep" aria-hidden="true" />}
+            </button>
+          ))}
         </div>
       )}
     </div>

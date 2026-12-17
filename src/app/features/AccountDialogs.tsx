@@ -202,7 +202,7 @@ export function CardsDialog({ open, onClose }: DialogProps) {
     <Dialog open={open} title="Cards for car rentals" onClose={onClose}>
       <p className="text-[15px] text-ink/80">For rental fees and refundable deposits. Bus and danfo fares stay cash or Cowry.</p>
       {cards.length > 0 && (
-        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
+        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
           {cards.map((c) => (
             <li key={c.id} className="flex min-h-14 items-center justify-between gap-3 px-4">
               <span className="num text-[15px]">{c.brand} ····{c.last4} <span className="text-muted">· {c.exp}</span></span>
@@ -243,7 +243,7 @@ export function NotificationsDialog({ open, onClose }: DialogProps) {
   };
   return (
     <Dialog open={open} title="Notifications" onClose={onClose}>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
         {ALERTS.map((a) => (
           <li key={a.key}>
             <label className="flex min-h-16 cursor-pointer items-center justify-between gap-4 px-4 py-3">
@@ -251,12 +251,12 @@ export function NotificationsDialog({ open, onClose }: DialogProps) {
                 <span className="block text-[15px]">{a.label}</span>
                 <span className="block text-[13px] text-muted">{a.hint}</span>
               </span>
-              <input type="checkbox" role="switch" checked={prefs[a.key]} onChange={(e) => notifyStore.set({ ...prefs, [a.key]: e.target.checked })} className="h-5 w-5 shrink-0 accent-[var(--color-signal)]" />
+              <input type="checkbox" role="switch" checked={prefs[a.key]} onChange={(e) => notifyStore.set({ ...prefs, [a.key]: e.target.checked })} className="hop-switch" />
             </label>
           </li>
         ))}
       </ul>
-      <div className="mt-5 rounded-2xl bg-surface p-4 ring-1 ring-line">
+      <div className="mt-5 rounded-2xl bg-surface p-4">
         <div className="text-[15px] font-medium">Phone notifications</div>
         <p className="mt-1 text-[13px] text-muted">
           {perm === 'granted' ? 'Allowed. Send a test to see what an alert looks like.' : perm === 'denied' ? 'Blocked in this browser’s settings.' : 'Hop needs your permission to send them.'}
@@ -275,7 +275,7 @@ export function LanguageDialog({ open, onClose }: DialogProps) {
   const lang = useLang();
   return (
     <Dialog open={open} title="Language" onClose={onClose}>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line" role="radiogroup" aria-label="Language">
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface" role="radiogroup" aria-label="Language">
         {(Object.keys(LANGS) as Lang[]).map((l) => (
           <li key={l}>
             <button

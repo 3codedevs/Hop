@@ -61,12 +61,12 @@ export function AdminScreen() {
               <span className="block text-[13px] text-muted">
                 {l.kind} · {name(l.placeId)} · <span className="num">{naira(l.pricePerDay)}</span> a day · {l.days.join(', ')} · {ago(l.on)}
               </span>
-              <span className={`mt-1 inline-block text-[12px] ${verify.status === 'verified' ? 'text-go' : 'text-signal-deep'}`}>
+              <span className={`mt-1 inline-block text-[13px] ${verify.status === 'verified' ? 'text-go' : 'text-signal-deep'}`}>
                 Owner ID {verify.status === 'verified' ? 'verified' : 'not verified yet'}
               </span>
             </span>
             <span className="flex gap-2">
-              <button type="button" onClick={() => setListing(l.id, 'Declined')} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] ring-1 ring-line hover:ring-ink/40">
+              <button type="button" onClick={() => setListing(l.id, 'Declined')} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] bg-ink/6 hover:bg-ink/10">
                 <X className="h-4 w-4" /> Decline
               </button>
               <button type="button" onClick={() => setListing(l.id, 'Live')} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-semibold text-paper">
@@ -93,7 +93,7 @@ export function AdminScreen() {
                   bookingsStore.set(bookingsStore.get().map((x) => (x.id === b.id ? { ...x, status: 'cancelled' } : x)));
                   toast(`Refunded ${naira(b.total)} to ${b.card}.`);
                 }}
-                className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] ring-1 ring-line hover:ring-ink/40"
+                className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] bg-ink/6 hover:bg-ink/10"
               >
                 Cancel and refund
               </button>
@@ -113,7 +113,7 @@ export function AdminScreen() {
               </span>
               <span className="block text-[13px] text-muted">{r.note ? `“${r.note}” · ` : ''}{ago(r.on)}</span>
             </span>
-            <button type="button" onClick={() => reportsStore.set(reportsStore.get().filter((x) => x.id !== r.id))} className="inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[14px] ring-1 ring-line hover:ring-ink/40">
+            <button type="button" onClick={() => reportsStore.set(reportsStore.get().filter((x) => x.id !== r.id))} className="inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[14px] bg-ink/6 hover:bg-ink/10">
               Resolve
             </button>
           </li>
@@ -128,9 +128,9 @@ function Section({ title, empty, count, children }: { title: string; empty: stri
     <section className="mt-8">
       <h2 className="caption px-1 text-muted">{title}</h2>
       {count ? (
-        <ul className="mt-2 divide-y divide-line overflow-hidden rounded-[20px] bg-surface ring-1 ring-line">{children}</ul>
+        <ul className="mt-2 divide-y divide-line overflow-hidden rounded-[20px] bg-surface">{children}</ul>
       ) : (
-        <p className="mt-2 rounded-[20px] border border-dashed border-ink/20 px-5 py-6 text-[14px] text-muted">{empty}</p>
+        <p className="mt-2 rounded-[20px] bg-surface px-5 py-6 text-[14px] text-muted">{empty}</p>
       )}
     </section>
   );
@@ -138,8 +138,8 @@ function Section({ title, empty, count, children }: { title: string; empty: stri
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-surface p-4 ring-1 ring-line">
-      <div className="text-[12px] text-muted">{label}</div>
+    <div className="rounded-2xl bg-surface p-4">
+      <div className="text-[13px] text-muted">{label}</div>
       <div className="num mt-1 text-[24px] font-light tracking-[-0.02em]">{value}</div>
     </div>
   );

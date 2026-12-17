@@ -9,7 +9,7 @@ export function AccountSignIn() {
   if (!accountsOn || !ready) return null;
 
   return (
-    <div className="mt-6 rounded-[20px] bg-surface p-5 ring-1 ring-line">
+    <div className="mt-8 rounded-[24px] bg-surface p-5">
       {user ? (
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
@@ -23,7 +23,7 @@ export function AccountSignIn() {
           </div>
           <div className="flex gap-2">
             {sync === 'error' && (
-              <button type="button" onClick={retrySync} className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-medium ring-1 ring-line hover:ring-ink/40">
+              <button type="button" onClick={retrySync} className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-medium bg-ink/6 hover:bg-ink/10">
                 Try again
               </button>
             )}
@@ -33,7 +33,7 @@ export function AccountSignIn() {
                 await signOut();
                 toast('Logged out. Your saved things stay on this phone.');
               }}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium ring-1 ring-line hover:ring-ink/40"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium bg-ink/6 hover:bg-ink/10"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" /> Log out
             </button>
@@ -41,14 +41,14 @@ export function AccountSignIn() {
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Mail className="mt-0.5 h-5 w-5 text-muted" aria-hidden="true" />
+          <div className="flex items-start gap-4">
+            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
             <div>
-              <div className="text-[15px] font-semibold">Keep your places on any phone</div>
-              <div className="text-[14px] text-muted">Log in or create an account with your email.</div>
+              <div className="text-[16px]">Keep your places on any phone</div>
+              <div className="mt-0.5 text-[14px] text-muted">Log in or create an account with your email.</div>
             </div>
           </div>
-          <Link to="/app/login?next=/app/account" className="hop-press inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-paper">
+          <Link to="/app/login?next=/app/account" className="hop-press inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-5 text-[15px] font-semibold text-paper max-sm:w-full">
             Log in
           </Link>
         </div>

@@ -45,7 +45,7 @@ export function SavedPlaceChips({ places, onGo }: { places: Place[]; onGo: (plac
   const [setting, setSetting] = useState<Slot | null>(null);
   const [adding, setAdding] = useState(false);
   const name = (id?: string) => places.find((p) => p.id === id)?.name;
-  const chip = 'hop-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] font-medium hover:border-ink/40';
+  const chip = 'hop-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-surface px-4.5 text-[15px] hover:bg-ink/6';
 
   return (
     <>
@@ -54,9 +54,8 @@ export function SavedPlaceChips({ places, onGo }: { places: Place[]; onGo: (plac
         const id = saved[slot];
         return (
           <button key={slot} type="button" onClick={() => (id ? onGo(id) : setSetting(slot))} className={chip} aria-label={id ? `Go ${S.label.toLowerCase()}, ${name(id)}` : `Set your ${S.label.toLowerCase()}`}>
-            <S.icon className="h-4 w-4" aria-hidden="true" />
-            {S.label}
-            {!id && <span className="font-normal text-muted">· Set</span>}
+            <S.icon className={`h-4 w-4 ${id ? 'text-signal-deep' : 'text-muted'}`} aria-hidden="true" />
+            <span className={id ? '' : 'text-muted'}>{id ? S.label : `Set ${S.label.toLowerCase()}`}</span>
           </button>
         );
       })}
@@ -65,8 +64,8 @@ export function SavedPlaceChips({ places, onGo }: { places: Place[]; onGo: (plac
           <MapPin className="h-4 w-4" aria-hidden="true" /> {o.label}
         </button>
       ))}
-      <button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 text-[14px] text-muted hover:text-ink">
-        <Plus className="h-4 w-4" aria-hidden="true" /> Add
+      <button type="button" onClick={() => setAdding(true)} aria-label="Save another place" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface text-muted hover:text-ink">
+        <Plus className="h-4 w-4" aria-hidden="true" />
       </button>
 
       <PlacePicker
@@ -93,7 +92,7 @@ export function SavedPlaceRows({ places }: { places: Place[] }) {
   const [setting, setSetting] = useState<Slot | null>(null);
   const [adding, setAdding] = useState(false);
   const name = (id?: string) => places.find((p) => p.id === id)?.name;
-  const row = 'flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left text-[15px] hover:bg-ink/4';
+  const row = 'flex min-h-15 w-full items-center justify-between gap-3 px-5 text-left text-[16px] hover:bg-ink/3';
 
   return (
     <>
@@ -103,10 +102,10 @@ export function SavedPlaceRows({ places }: { places: Place[] }) {
         return (
           <div key={slot} className="flex items-center">
             <button type="button" onClick={() => setSetting(slot)} className={row}>
-              <span className="flex items-center gap-2">
-                <S.icon className="h-4 w-4" aria-hidden="true" /> {S.label} <span className="text-muted">· {name(id) ?? `Add your ${slot}`}</span>
+              <span className="flex items-center gap-4">
+                <S.icon className="h-5 w-5 text-muted" aria-hidden="true" /> {S.label} <span className="text-muted">{name(id) ?? 'Add'}</span>
               </span>
-              <ChevronRight className="h-4 w-4 text-muted" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-ink/30" />
             </button>
             {id && (
               <button type="button" onClick={() => setSlot(slot, undefined)} aria-label={`Remove ${S.label.toLowerCase()}`} className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:text-signal-deep">
@@ -117,8 +116,8 @@ export function SavedPlaceRows({ places }: { places: Place[] }) {
         );
       })}
       {saved.others.map((o) => (
-        <div key={o.label} className="flex min-h-14 items-center justify-between gap-3 pl-4">
-          <span className="flex items-center gap-2 text-[15px]"><MapPin className="h-4 w-4" aria-hidden="true" /> {o.label} <span className="text-muted">· {name(o.placeId)}</span></span>
+        <div key={o.label} className="flex min-h-15 items-center justify-between gap-3 pl-5">
+          <span className="flex items-center gap-2 text-[16px]"><MapPin className="h-5 w-5 text-muted" aria-hidden="true" /> {o.label} <span className="text-muted">{name(o.placeId)}</span></span>
           <button
             type="button"
             onClick={() => savedPlacesStore.set({ ...saved, others: saved.others.filter((x) => x.label !== o.label) })}
@@ -130,7 +129,7 @@ export function SavedPlaceRows({ places }: { places: Place[] }) {
         </div>
       ))}
       <button type="button" onClick={() => setAdding(true)} className={`${row} text-muted`}>
-        <span className="flex items-center gap-2"><Plus className="h-4 w-4" aria-hidden="true" /> Add a place</span>
+        <span className="flex items-center gap-4"><Plus className="h-5 w-5 text-muted" aria-hidden="true" /> Add a place</span>
       </button>
 
       <PlacePicker

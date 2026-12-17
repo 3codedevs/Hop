@@ -11,6 +11,10 @@ export interface MapPadding {
 }
 
 const PANEL = 420;
+/** Content fades out under the footer instead of being cut by a line. */
+const FOOTER = 'relative shrink-0 bg-paper before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-gradient-to-t before:from-paper before:to-paper/0';
+/** The same fade under the pinned header. */
+const HEADER = 'relative z-10 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-gradient-to-b after:from-paper after:to-paper/0';
 
 interface Props {
   /** Render the map; padding keeps the route clear of the sheet or panel. */
@@ -21,6 +25,8 @@ interface Props {
   footer?: ReactNode;
   children: ReactNode;
   initialSnap?: Snap;
+  /** How much of the screen the sheet takes at its middle stop. Default 0.52. */
+  halfRatio?: number;
   /** Change this to scroll the content back to the top (e.g. a new screen). */
   resetKey?: string;
 }
@@ -30,7 +36,7 @@ interface Props {
  * bottom sheet you can drag between peek, half and full. Desktop: a floating
  * panel on the left over a full-bleed map.
  */
-export function MapLayout({ map, header, footer, children, initialSnap = 'half', resetKey }: Props) {
+export function MapLayout({ map, header, footer, children, initialSnap = 'half', halfRatio = 0.52, resetKey }: Props) {
   const desktop = useDesktop();
   const boxRef = useRef<HTMLDivElement>(null);
   const [boxH, setBoxH] = useState(0);
@@ -47,20 +53,22 @@ export function MapLayout({ map, header, footer, children, initialSnap = 'half',
   const [settled, setSettled] = useState<number | null>(null);
   const padding: MapPadding = desktop
     ? { top: 40, right: 60, bottom: 40, left: PANEL + 56 }
-    : { top: 70, right: 24, bottom: (settled ?? boxH * 0.5) + 16, left: 24 };
+    : { top: 112, right: 28, bottom: (settled ?? boxH * halfRatio) + 20, left: 28 };
 
   return (
-    <div ref={boxRef} className="relative h-[calc(100svh-3.5rem-4.5rem-env(safe-area-inset-bottom))] overflow-hidden lg:h-[calc(100svh-3.5rem)]">
+    <div ref={boxRef} className="relative -mt-14 h-[calc(100svh-4rem-env(safe-area-inset-bottom))] overflow-hidden lg:mt-0 lg:h-[calc(100svh-3.5rem)]">
       <div className="absolute inset-0">{map(padding)}</div>
+      {/* Phones: the map runs up behind the header, faded so the logo stays readable */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 bg-gradient-to-b from-paper via-paper/75 to-paper/0 lg:hidden" />
       {desktop ? (
-        <aside className="absolute top-4 bottom-4 left-4 z-20 flex flex-col overflow-hidden rounded-[24px] bg-paper shadow-[0_24px_60px_-24px_rgb(14_15_12/0.5)] ring-1 ring-line" style={{ width: PANEL }}>
-          {header && <div className="shrink-0 border-b border-line px-6 pt-5 pb-4">{header}</div>}
-          <Scroller resetKey={resetKey} className="px-6 pt-5 pb-8">{children}</Scroller>
-          {footer && <div className="shrink-0 border-t border-line bg-paper px-6 py-4">{footer}</div>}
+        <aside className="absolute top-4 bottom-4 left-4 z-20 flex flex-col overflow-hidden rounded-[24px] bg-paper shadow-[0_8px_40px_-12px_rgb(14_15_12/0.22)]" style={{ width: PANEL }}>
+          {header && <div className={`${HEADER} shrink-0 px-6 pt-6 pb-3`}>{header}</div>}
+          <Scroller resetKey={resetKey} className="px-6 pt-3 pb-10">{children}</Scroller>
+          {footer && <div className={`${FOOTER} px-6 pt-1 pb-5`}>{footer}</div>}
         </aside>
       ) : (
         boxH > 0 && (
-          <Sheet boxH={boxH} initial={initialSnap} header={header} footer={footer} onSettle={setSettled} resetKey={resetKey}>
+          <Sheet boxH={boxH} initial={initialSnap} halfRatio={halfRatio} header={header} footer={footer} onSettle={setSettled} resetKey={resetKey}>
             {children}
           </Sheet>
         )
@@ -81,9 +89,9 @@ function Scroller({ children, className, resetKey }: { children: ReactNode; clas
   );
 }
 
-function Sheet({ boxH, initial, header, footer, children, onSettle, resetKey }: { boxH: number; initial: Snap; header?: ReactNode; footer?: ReactNode; children: ReactNode; onSettle: (h: number) => void; resetKey?: string }) {
+function Sheet({ boxH, initial, halfRatio, header, footer, children, onSettle, resetKey }: { boxH: number; initial: Snap; halfRatio: number; header?: ReactNode; footer?: ReactNode; children: ReactNode; onSettle: (h: number) => void; resetKey?: string }) {
   const reduce = useReducedMotion();
-  const snaps: Record<Snap, number> = { peek: Math.min(200, boxH * 0.32), half: Math.round(boxH * 0.52), full: boxH - 8 };
+  const snaps: Record<Snap, number> = { peek: Math.min(200, boxH * 0.32), half: Math.round(boxH * halfRatio), full: boxH - 60 };
   const order: Snap[] = ['peek', 'half', 'full'];
   const [snap, setSnap] = useState<Snap>(initial);
   const height = useMotionValue(snaps[initial]);
@@ -141,23 +149,23 @@ function Sheet({ boxH, initial, header, footer, children, onSettle, resetKey }: 
 
   return (
     <motion.section
-      className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[26px] bg-paper shadow-[0_-12px_40px_-12px_rgb(14_15_12/0.35)] ring-1 ring-line"
+      className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[28px] bg-paper shadow-[0_-6px_32px_-8px_rgb(14_15_12/0.14)]"
       style={{ height }}
       aria-label="Trip panel"
     >
-      <div className="shrink-0 touch-none select-none" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div className={`${HEADER} shrink-0 touch-none select-none`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <button
           type="button"
           onClick={() => go(snap === 'full' ? 'half' : 'full')}
           aria-label={snap === 'full' ? 'Show more map' : 'Expand panel'}
-          className="flex h-7 w-full items-center justify-center"
+          className="-mb-4 flex h-11 w-full items-start justify-center pt-2.5"
         >
-          <span className="h-1.5 w-11 rounded-full bg-ink/20" />
+          <span className="h-[5px] w-9 rounded-full bg-ink/15" />
         </button>
-        {header && <div className="px-5 pb-3">{header}</div>}
+        {header && <div className="relative px-5 pb-2">{header}</div>}
       </div>
-      <Scroller resetKey={resetKey} className="border-t border-line px-5 pt-4 pb-6">{children}</Scroller>
-      {footer && <div className="shrink-0 border-t border-line bg-paper px-5 py-3">{footer}</div>}
+      <Scroller resetKey={resetKey} className="px-5 pt-3 pb-8">{children}</Scroller>
+      {footer && <div className={`${FOOTER} px-5 pt-1 pb-3`}>{footer}</div>}
     </motion.section>
   );
 }
