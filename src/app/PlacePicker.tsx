@@ -76,14 +76,14 @@ function Sheet({ title, places, value, onPick, onClose, onLocate }: Omit<Props, 
           <X className="h-5 w-5" />
         </button>
       </div>
-      <label className="mx-5 mt-3 flex h-12 items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-ink">
+      <label className="mx-5 mt-3 flex h-12 items-center gap-3 rounded-2xl bg-surface px-4 focus-within:ring-2 focus-within:ring-ink">
         <Search className="h-4 w-4 text-muted" aria-hidden="true" />
         <input
           ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search a bus stop or area"
-          className="h-full w-full bg-transparent text-[16px] outline-none placeholder:text-muted"
+          className="hop-bare h-full w-full bg-transparent text-[16px] outline-none placeholder:text-muted"
           aria-label="Search places"
         />
       </label>

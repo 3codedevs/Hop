@@ -71,7 +71,7 @@ export function BookingDialog({ open, onClose, car, days, withDriver, total, onV
 
   return (
     <Dialog open={open} title={step === 'done' ? (accepted ? 'Booked' : 'Request sent') : step === 'details' ? 'Book this car' : 'Pay'} onClose={close} footer={footer}>
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 ring-1 ring-line">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
         <span>
           <span className="block text-[15px] font-semibold">{car.name} <span className="num font-normal text-muted">{car.year}</span></span>
           <span className="block text-[13px] text-muted">{withDriver ? 'With a driver' : 'Self-drive'} · {days} day{days > 1 ? 's' : ''} · {car.area}</span>
@@ -98,7 +98,7 @@ export function BookingDialog({ open, onClose, car, days, withDriver, total, onV
           {cards.length > 0 && (
             <fieldset className="mt-5">
               <legend className="text-[13px] font-medium">Pay with</legend>
-              <div className="mt-1.5 divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
+              <div className="mt-1.5 divide-y divide-line overflow-hidden rounded-2xl bg-surface">
                 {cards.map((c) => (
                   <label key={c.id} className="flex min-h-13 cursor-pointer items-center gap-3 px-4">
                     <input type="radio" name="card" checked={chosen?.id === c.id} onChange={() => setCard(c.id)} className="h-4 w-4 accent-[var(--color-ink)]" />
@@ -214,7 +214,7 @@ export function MessageDialog({ open, onClose, car }: { open: boolean; onClose: 
       <div className="mt-4 space-y-2" aria-live="polite">
         {thread.map((m, i) => (
           <div key={i} className={`flex ${m.from === 'me' ? 'justify-end' : ''}`}>
-            <p className={`max-w-[80%] rounded-[18px] px-4 py-2.5 text-[15px] ${m.from === 'me' ? 'rounded-br-md bg-ink text-paper' : 'rounded-bl-md bg-surface ring-1 ring-line'}`}>{m.text}</p>
+            <p className={`max-w-[80%] rounded-[18px] px-4 py-2.5 text-[15px] ${m.from === 'me' ? 'rounded-br-md bg-ink text-paper' : 'rounded-bl-md bg-surface'}`}>{m.text}</p>
           </div>
         ))}
         {typing && <p className="text-[13px] text-muted">{car.owner} is typing…</p>}
@@ -223,7 +223,7 @@ export function MessageDialog({ open, onClose, car }: { open: boolean; onClose: 
       {thread.length === 0 && (
         <div className="mt-2 flex flex-wrap gap-2">
           {QUICK.map((q) => (
-            <button key={q} type="button" onClick={() => send(q)} className="min-h-11 rounded-full border border-line bg-surface px-4 text-[14px] hover:border-ink/40">{q}</button>
+            <button key={q} type="button" onClick={() => send(q)} className="min-h-11 rounded-full bg-surface px-4 text-[14px]">{q}</button>
           ))}
         </div>
       )}

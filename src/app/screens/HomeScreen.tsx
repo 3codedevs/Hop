@@ -1,10 +1,11 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, LocateFixed, PlaneLanding, Route, UserRound } from 'lucide-react';
+import { ArrowUpDown, ChevronRight, Clock, LocateFixed, PlaneLanding, Route, UserRound, type LucideIcon } from 'lucide-react';
 import type { ArriveResponse, Prefer } from '../../../shared/types';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
 import { brtParam, usePlaces } from '../api';
-import { CorridorCard } from '../Corridors';
+import { CorridorRows } from '../Corridors';
+import { Choice, Dialog, Group, PrimaryButton, inputClass } from '../Dialog';
 import { lagosNow } from '../format';
 import { HopMap, type MapPoint } from '../HopMap';
 import { MapLayout } from '../MapLayout';
@@ -16,13 +17,9 @@ import { useNetwork } from '../traffic';
 import { LocationAskDialog } from '../features/Privacy';
 import { SavedPlaceChips } from '../features/SavedPlaces';
 import { useStrings } from '../i18n';
+import { useIdentity } from '../identity';
 
-const TIMES = [
-  { value: '07:30', label: '07:30, morning rush' },
-  { value: '08:00', label: '08:00, morning rush' },
-  { value: '13:00', label: '13:00, midday' },
-  { value: '18:00', label: '18:00, evening rush' },
-];
+const TIMES = ['07:30', '13:00', '18:00'];
 
 function greeting(t: string, s: ReturnType<typeof useStrings>) {
   const h = Number(t.slice(0, 2));
@@ -33,6 +30,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
   const { data: places = [], error } = usePlaces();
   const recent = useRecent();
   const s = useStrings();
+  const me = useIdentity();
   const [now] = useState(() => lagosNow());
   const { data: net } = useNetwork(now);
   const [from, setFrom] = useState(params.get('from') ?? '');
@@ -47,6 +45,7 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
   const [by, setBy] = useState(params.get('by') ?? '09:00');
   const [working, setWorking] = useState(false);
   const cowry = useCowry();
+  const [timing, setTiming] = useState(false);
   const [locating, setLocating] = useState(false);
 
   const [askLocation, setAskLocation] = useState(false);
@@ -74,9 +73,23 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
     return pts;
   }, [fromPlace, toPlace]);
 
+  // The trips you took last, then the demo trip and the popular ones, only for stops Hop knows
+  const quick = useMemo(() => {
+    const seenPairs = new Set<string>();
+    return [...recent, DEMO_TRIP, ...POPULAR_TRIPS]
+      .filter((q) => byId.has(q.from) && byId.has(q.to))
+      .filter((q) => {
+        const k = `${q.from}-${q.to}`;
+        if (seenPairs.has(k)) return false;
+        seenPairs.add(k);
+        return true;
+      })
+      .slice(0, 4);
+  }, [recent, byId]);
+
   const same = !!from && from === to;
   const canGo = !!fromPlace && !!toPlace && !same;
-  const presetTime = time === 'now' || TIMES.some((t) => t.value === time);
+  const when = mode === 'arrive' ? by : time === 'now' ? `Now, ${now}` : time;
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -100,151 +113,94 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
     <>
       <MapLayout
         initialSnap="half"
+        halfRatio={0.66}
         map={(padding) => <HopMap points={points} time={time === 'now' ? undefined : time} padding={padding} view="clean" connect />}
         header={
           <div>
-            <p className="text-[13px] text-muted">{greeting(now, s)}, Ada</p>
-            <h1 className="font-serif text-[30px] leading-[1.05] font-normal tracking-[-0.015em]">{s.whereTo}</h1>
+            <p className="text-[14px] text-muted">{greeting(now, s)}, {me.name}</p>
+            <h1 className="mt-1 font-serif text-[34px] leading-[1.05] font-normal tracking-[-0.02em]">{s.whereTo}</h1>
           </div>
         }
         footer={
-          <>
+          canGo ? (
             <button
               type="button"
               onClick={() => void submit()}
-              disabled={!canGo || working}
-              className="group inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-signal text-[16px] font-semibold text-[#0E0F0C] transition-colors disabled:bg-ink/10 disabled:text-muted"
+              disabled={working}
+              className="hop-press inline-flex h-13 w-full items-center justify-center rounded-full bg-signal text-[16px] font-semibold text-[#0E0F0C] disabled:bg-ink/10 disabled:text-muted"
             >
               {working ? 'Working out when to leave…' : mode === 'arrive' ? 'When should I leave?' : s.findBest}
-              <ArrowRight className="h-4 w-4" />
             </button>
-            {same && <p className="mt-2 text-center text-[13px] text-signal-deep">Pick two different places.</p>}
-          </>
+          ) : undefined
         }
       >
         <form onSubmit={(e) => void submit(e)}>
-          <div className="relative rounded-[20px] bg-surface ring-1 ring-line">
-            <Field kind="from" label={s.from} value={fromPlace?.name} placeholder="Choose where you start" onClick={() => setPicking('from')} />
-            <div className="mx-5 h-px bg-line" />
-            <Field kind="to" label={s.to} value={toPlace?.name} placeholder="Choose where you’re going" onClick={() => setPicking('to')} />
-            <button
-              type="button"
-              onClick={() => {
-                setFrom(to);
-                setTo(from);
-              }}
-              aria-label="Swap start and destination"
-              className="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-paper ring-1 ring-line hover:ring-ink/40"
-            >
-              <ArrowUpDown className="h-4 w-4" />
+          <div className="overflow-hidden rounded-[24px] bg-surface">
+            <div className="relative">
+              <Field kind="from" label={s.from} value={fromPlace?.name} placeholder={s.chooseStart} onClick={() => setPicking('from')} />
+              <div className="ml-13 h-px bg-line" />
+              <Field kind="to" label={s.to} value={toPlace?.name} placeholder={s.chooseDest} onClick={() => setPicking('to')} />
+              {from ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFrom(to);
+                    setTo(from);
+                  }}
+                  aria-label="Swap start and destination"
+                  className="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
+                >
+                  <ArrowUpDown className="h-[18px] w-[18px]" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void locateMe()}
+                  disabled={locating}
+                  aria-label={locating ? 'Finding you…' : s.useLocation}
+                  className="absolute top-2.5 right-3 grid h-11 w-11 place-items-center rounded-full text-signal-deep hover:bg-ink/5"
+                >
+                  <LocateFixed className={`h-5 w-5 ${locating ? 'animate-pulse' : ''}`} />
+                </button>
+              )}
+            </div>
+            <div className="ml-13 h-px bg-line" />
+            <button type="button" onClick={() => setTiming(true)} className="flex min-h-14 w-full items-center gap-3.5 px-5 py-2 text-left hover:bg-ink/3">
+              <Clock className="-mx-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+              <span className="shrink-0 text-[15px]">{mode === 'leave' ? s.leaveAt : s.arriveBy}</span>
+              <span className="num min-w-0 flex-1 truncate text-right text-[15px] text-muted">
+                {when}
+                {prefer !== 'best' && ` · ${PREFS.find((p) => p.id === prefer)?.label}`}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-ink/30" aria-hidden="true" />
             </button>
           </div>
+          {same && <p className="mt-3 px-1 text-[14px] text-signal-deep">Pick two different places.</p>}
+          {error && <p className="mt-3 px-1 text-[14px] text-signal-deep">{error}</p>}
 
-          <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="Leave at or arrive by">
-            {(['leave', 'arrive'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={mode === m}
-                onClick={() => setMode(m)}
-                className={`min-h-10 rounded-full text-[14px] transition-colors ${mode === m ? 'bg-surface font-medium shadow-sm' : 'text-muted hover:text-ink'}`}
-              >
-                {m === 'leave' ? 'Leave at' : 'Arrive by'}
-              </button>
-            ))}
+          <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:-mx-6 lg:px-6">
+            <SavedPlaceChips places={places} onGo={(id) => setTo(id)} />
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {mode === 'leave' ? (
-              <Select label="Leave" value={presetTime ? time : 'custom'} onChange={(v) => setTime(v === 'custom' ? '09:00' : v)}>
-                <option value="now">Now, {now}</option>
-                {TIMES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-                <option value="custom">Pick a time…</option>
-              </Select>
-            ) : (
-              <label className="flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line focus-within:ring-2 focus-within:ring-ink">
-                <span className="text-[12px] text-muted">Arrive by</span>
-                <input type="time" value={by} onChange={(e) => e.target.value && setBy(e.target.value)} className="num bg-transparent text-[15px] font-medium outline-none" />
-              </label>
-            )}
-            <Select label="Show me" value={prefer} onChange={(v) => setPrefer(v as Prefer)}>
-              {PREFS.map((p) => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </Select>
-          </div>
-          {mode === 'leave' && !presetTime && (
-            <label className="mt-2 flex min-h-12 items-center justify-between rounded-2xl bg-surface px-4 ring-1 ring-line">
-              <span className="text-[14px] text-muted">Leave at</span>
-              <input type="time" value={time} onChange={(e) => e.target.value && setTime(e.target.value)} className="num bg-transparent text-[16px] outline-none" />
-            </label>
-          )}
-          {error && <p className="mt-2 text-[14px] text-signal-deep">{error}</p>}
         </form>
 
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <button
-            type="button"
-            onClick={() => void locateMe()}
-            disabled={locating}
-            className="hop-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] font-medium disabled:opacity-60"
-          >
-            <LocateFixed className={`h-4 w-4 ${locating ? 'animate-pulse text-signal-deep' : ''}`} aria-hidden="true" />
-            {locating ? 'Finding you…' : s.useLocation}
-          </button>
-          <SavedPlaceChips places={places} onGo={(id) => setTo(id)} />
-        </div>
+        <TripList title={recent.length > 0 ? s.recent : s.popular} action={recent.length > 0 ? { to: '/app/trips', label: 'See all' } : undefined} trips={quick} name={(id) => byId.get(id)?.name} />
 
-        <div className="mt-6 grid grid-cols-2 gap-2">
-          <Link to={dayPath()} className="hop-press flex flex-col gap-2 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
-            <Route className="h-5 w-5 text-signal-deep" aria-hidden="true" />
-            <span className="text-[15px] leading-tight font-medium">Plan your day</span>
-            <span className="text-[12.5px] leading-snug text-muted">Several stops: ride or rent a car?</span>
-          </Link>
-          <Link to={airportPath()} className="hop-press flex flex-col gap-2 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
-            <PlaneLanding className="h-5 w-5 text-signal-deep" aria-hidden="true" />
-            <span className="text-[15px] leading-tight font-medium">Flying in?</span>
-            <span className="text-[12.5px] leading-snug text-muted">From the airport, the smart way on</span>
-          </Link>
-          <Link to="/app/driver" className="hop-press col-span-2 flex items-center gap-3 rounded-[18px] bg-surface p-4 ring-1 ring-line hover:ring-ink/40">
-            <UserRound className="h-5 w-5 shrink-0 text-signal-deep" aria-hidden="true" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] leading-tight font-medium">Driver days</span>
-              <span className="block text-[12.5px] leading-snug text-muted">A driver on Mon and Tue, Hop on the other days</span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-          </Link>
-        </div>
+        <Section title={s.lagosNow} action={{ to: '/app/map', label: 'Live map' }}>
+          {net ? (
+            <CorridorRows corridors={net.corridors.slice(0, 3)} time={now} />
+          ) : (
+            <div className="h-48 animate-pulse rounded-[24px] bg-ink/6" aria-busy="true" aria-label="Loading Lagos traffic" />
+          )}
+          <p className="mt-2 px-1 text-[13px] text-muted">Traffic is simulated for the demo.</p>
+        </Section>
 
-        <Link to={planPath({ ...DEMO_TRIP, prefer: 'best' })} className="group mt-3 block rounded-[20px] bg-night p-5 text-[#EDEBE6]">
-          <span className="text-[13px] text-[#EDEBE6]/60">Try the demo trip</span>
-          <span className="mt-1 block font-serif text-[24px] leading-tight">Yaba to Lekki Phase 1</span>
-          <span className="mt-1 flex items-center justify-between gap-4 text-[14px] text-[#EDEBE6]/70">
-            <span>08:00, the morning rush. See which way wins.</span>
-            <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-          </span>
-        </Link>
-
-        {net && (
-          <section className="mt-7">
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-[15px] font-semibold">Lagos right now</h2>
-              <Link to="/app/map" className="inline-flex min-h-11 items-center text-[13px] text-muted hover:text-ink">Live map</Link>
-            </div>
-            <div className="-mx-5 mt-1 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:-mx-6 lg:px-6">
-              {net.corridors.map((c) => (
-                <CorridorCard key={c.id} corridor={c} time={now} className="w-[17.5rem] shrink-0 snap-start" />
-              ))}
-            </div>
-            <p className="text-[12px] text-muted">Traffic is simulated for the demo.</p>
-          </section>
-        )}
-
-        {recent.length > 0 && (
-          <TripList title="Recent" action={{ to: '/app/trips', label: 'See all' }} trips={recent.slice(0, 3)} name={(id) => byId.get(id)?.name} />
-        )}
-        <TripList title="Popular at rush hour" trips={[...POPULAR_TRIPS]} name={(id) => byId.get(id)?.name} />
+        <Section title="More ways to plan">
+          <ul className="divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
+            <More to={dayPath()} icon={Route} title={s.planDay} text="Several stops, one plan" />
+            <More to={airportPath()} icon={PlaneLanding} title={s.flying} text="The smart way out of the airport" />
+            <More to="/app/driver" icon={UserRound} title="Driver days" text="A driver on the days you choose" />
+          </ul>
+        </Section>
       </MapLayout>
 
       <PlacePicker
@@ -260,55 +216,96 @@ export function HomeScreen({ params }: { params: URLSearchParams }) {
         onClose={() => setPicking(null)}
         onLocate={picking === 'from' ? () => void locateMe() : undefined}
       />
+      <Dialog open={timing} title="When are you going?" onClose={() => setTiming(false)} footer={<PrimaryButton onClick={() => setTiming(false)}>Done</PrimaryButton>}>
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="Leave at or arrive by">
+          {(['leave', 'arrive'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+              className={`min-h-11 rounded-full text-[15px] transition-colors ${mode === m ? 'bg-surface font-medium shadow-sm' : 'text-muted hover:text-ink'}`}
+            >
+              {m === 'leave' ? s.leaveAt : s.arriveBy}
+            </button>
+          ))}
+        </div>
+        {mode === 'leave' ? (
+          <Group label="Time">
+            <Choice selected={time === 'now'} onClick={() => setTime('now')}>Now</Choice>
+            {TIMES.map((t) => (
+              <Choice key={t} selected={time === t} onClick={() => setTime(t)}><span className="num">{t}</span></Choice>
+            ))}
+            <input type="time" aria-label="Pick another time" value={time === 'now' ? now : time} onChange={(e) => e.target.value && setTime(e.target.value)} className={`${inputClass} num mt-1`} />
+          </Group>
+        ) : (
+          <Group label="Be there by">
+            <input type="time" aria-label={s.arriveBy} value={by} onChange={(e) => e.target.value && setBy(e.target.value)} className={`${inputClass} num`} />
+          </Group>
+        )}
+        <Group label="Show me first">
+          {PREFS.map((p) => (
+            <Choice key={p.id} selected={prefer === p.id} onClick={() => setPrefer(p.id)}>{p.label}</Choice>
+          ))}
+        </Group>
+      </Dialog>
       <LocationAskDialog open={askLocation} onAllow={() => void locateMe()} onClose={() => setAskLocation(false)} />
     </>
   );
 }
 
-function TripList({ title, trips, name, action }: { title: string; trips: { from: string; to: string; t: string }[]; name: (id: string) => string | undefined; action?: { to: string; label: string } }) {
+function Section({ title, action, children }: { title: string; action?: { to: string; label: string }; children: ReactNode }) {
   return (
-    <section className="mt-7">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        {action && <Link to={action.to} className="inline-flex min-h-11 items-center text-[13px] text-muted hover:text-ink">{action.label}</Link>}
+    <section className="mt-9">
+      <div className="flex min-h-11 items-center justify-between px-1">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h2>
+        {action && <Link to={action.to} className="inline-flex min-h-11 items-center text-[14px] font-medium text-signal-deep">{action.label}</Link>}
       </div>
-      <ul className="mt-1 divide-y divide-line overflow-hidden rounded-[18px] bg-surface ring-1 ring-line">
-        {trips.map((trip) => (
-          <li key={`${trip.from}-${trip.to}`}>
-            <Link to={planPath({ ...trip, prefer: 'best' })} className="flex min-h-14 items-center justify-between gap-4 px-4 py-2 hover:bg-ink/3">
-              <span className="text-[15px]">
-                {name(trip.from) ?? '…'} <span className="text-muted">to</span> {name(trip.to) ?? '…'}
-              </span>
-              <span className="flex items-center gap-2 text-[14px] text-muted">
-                <span className="num">{trip.t}</span>
-                <ChevronRight className="h-4 w-4" />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-1">{children}</div>
     </section>
   );
 }
 
-function Select({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
+function TripList({ title, trips, name, action }: { title: string; trips: { from: string; to: string; t: string }[]; name: (id: string) => string | undefined; action?: { to: string; label: string } }) {
   return (
-    <label className="relative flex min-h-14 flex-col justify-center rounded-2xl bg-surface px-4 py-2 ring-1 ring-line focus-within:ring-2 focus-within:ring-ink">
-      <span className="text-[12px] text-muted">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none truncate bg-transparent pr-6 text-[15px] font-medium outline-none">
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 text-muted" aria-hidden="true" />
-    </label>
+    <Section title={title} action={action}>
+      <ul className="divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
+        {trips.map((trip) => (
+          <li key={`${trip.from}-${trip.to}`}>
+            <Link to={planPath({ ...trip, prefer: 'best' })} className="flex min-h-15 items-center justify-between gap-4 px-5 py-2 hover:bg-ink/3">
+              <span className="text-[16px]">
+                {name(trip.from) ?? '…'} <span className="text-muted">to</span> {name(trip.to) ?? '…'}
+              </span>
+              <span className="num text-[14px] text-muted">{trip.t}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function More({ to, icon: Icon, title, text }: { to: string; icon: LucideIcon; title: string; text: string }) {
+  return (
+    <li>
+      <Link to={to} className="flex min-h-18 items-center gap-4 px-5 py-3 hover:bg-ink/3">
+        <Icon className="h-5 w-5 shrink-0 text-signal-deep" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px]">{title}</span>
+          <span className="block text-[14px] text-muted">{text}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-ink/30" aria-hidden="true" />
+      </Link>
+    </li>
   );
 }
 
 function Field({ kind, label, value, placeholder, onClick }: { kind: 'from' | 'to'; label: string; value?: string; placeholder: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-4 px-5 pr-18 text-left">
+    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-4 pr-16 pl-5 text-left">
       <span aria-hidden="true" className={kind === 'from' ? 'h-3 w-3 shrink-0 rounded-full border-[3px] border-ink' : 'h-3 w-3 shrink-0 rounded-full bg-signal'} />
       <span className="min-w-0">
-        <span className="block text-[12px] text-muted">{label}</span>
+        {value && <span className="block text-[13px] text-muted">{label}</span>}
         <span className={`block truncate text-[17px] ${value ? 'font-medium' : 'text-muted'}`}>{value ?? placeholder}</span>
       </span>
     </button>

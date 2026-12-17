@@ -70,7 +70,7 @@ export function LeaveTimeDialog({ open, onClose, trip }: Props) {
               );
             })}
           </ul>
-          <p className="mt-4 text-[12.5px] text-muted">
+          <p className="mt-4 text-[13.5px] text-muted">
             Green is the quickest, black is the time you picked. Tap any row to plan for it. Times come from Hop’s traffic model for a typical weekday.
           </p>
         </>

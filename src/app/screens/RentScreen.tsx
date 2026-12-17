@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CarFront, Plus, ShieldCheck, Star, UserRound } from 'lucide-react';
+import { CarFront, ChevronRight, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { Link } from '../../components/Link';
 import { navigate } from '../../lib/router';
 import { useCars } from '../api';
@@ -28,11 +28,11 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
 
   return (
     <div className="shell py-7 lg:py-10">
-      <PageTitle kicker="Self-drive and chauffeur" title="Rent a car">
-        For a day of errands, a car often beats paying for four separate rides. Every car is verified and insured.
+      <PageTitle title="Rent a car">
+        {withDriver ? 'Vetted drivers who know Lagos traffic. No licence needed.' : 'Every car is verified and insured.'}
       </PageTitle>
 
-      <div className="mt-6 grid max-w-md grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="How you want to travel">
+      <div className="mt-7 grid max-w-md grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="How you want to travel">
         {[
           { on: false, label: 'Drive myself', icon: CarFront },
           { on: true, label: 'With a driver', icon: UserRound },
@@ -50,96 +50,64 @@ export function RentScreen({ params }: { params: URLSearchParams }) {
         ))}
       </div>
 
-      <div className="mt-4 flex max-w-2xl items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-[14px]">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-go" aria-hidden="true" />
-        {withDriver ? (
-          <p className="text-ink/80">No licence needed. Drivers are vetted, rated after every trip, and know Lagos traffic.</p>
-        ) : (
-          <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
-            {verified ? (
-              <p className="flex items-center gap-2 text-ink/80"><Check className="h-4 w-4 text-go" /> Your licence is verified. You can book any self-drive car.</p>
-            ) : (
-              <>
-                <p className="text-ink/80">Self-drive needs a verified ID and driver’s licence. The check takes about a minute.</p>
-                <button type="button" onClick={() => setOpen('verify')} className="hop-press inline-flex min-h-11 items-center rounded-full border border-line bg-paper px-4 text-[14px] font-medium hover:border-ink/40">
-                  Verify now
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
+      {!withDriver && !verified && (
+        <button type="button" onClick={() => setOpen('verify')} className="mt-4 flex min-h-15 w-full max-w-md items-center gap-4 rounded-[24px] bg-surface px-5 py-3 text-left hover:bg-ink/4">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-go" aria-hidden="true" />
+          <span className="flex-1 text-[15px]">Verify your licence to drive</span>
+          <span className="text-[14px] text-muted">1 min</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink/30" aria-hidden="true" />
+        </button>
+      )}
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      <div className="-mx-[var(--gutter)] mt-7 flex gap-1 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none]" role="group" aria-label="Filter cars">
         {KINDS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={kind === k}
-            onClick={() => setKind(k)}
-            className={`min-h-11 rounded-full border px-4 text-[14px] ${kind === k ? 'border-ink bg-ink text-paper' : 'border-line hover:border-ink/40'}`}
-          >
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`min-h-11 min-w-11 shrink-0 rounded-full px-3.5 text-[15px] ${kind === k ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
             {k}
           </button>
         ))}
-        <label className="ml-1 inline-flex min-h-11 cursor-pointer items-center gap-2 px-2 text-[14px]">
-          <input type="checkbox" checked={autoOnly} onChange={(e) => setAutoOnly(e.target.checked)} className="h-4 w-4 accent-[#0E0F0C]" />
-          Automatic only
-        </label>
+        <button type="button" aria-pressed={autoOnly} onClick={() => setAutoOnly((v) => !v)} className={`min-h-11 min-w-11 shrink-0 rounded-full px-3.5 text-[15px] ${autoOnly ? 'bg-ink text-paper' : 'text-muted hover:text-ink'}`}>
+          Automatic
+        </button>
       </div>
 
       {error && <p className="mt-6 text-signal-deep">{error}</p>}
       {loading && <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-[22px] bg-ink/6" />)}</div>}
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-5 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
         {cars.map((car) => (
           <li key={car.id}>
-            <Link to={`/app/rent/car?id=${car.id}${withDriver ? '&driver=1' : ''}`} className="group block overflow-hidden rounded-[22px] bg-surface ring-1 ring-line transition-shadow hover:ring-ink/40">
-              <div className="relative aspect-[16/10] overflow-hidden">
+            <Link to={`/app/rent/car?id=${car.id}${withDriver ? '&driver=1' : ''}`} className="group block">
+              <div className="aspect-[16/10] overflow-hidden rounded-[24px]">
                 <CarPhoto car={car} className="transition-transform duration-500 group-hover:scale-[1.03]" />
-                <span className="absolute top-3 left-3 flex gap-1.5">
-                  <span className="rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-medium">{car.source}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface/95 px-2.5 py-1 text-[12px] font-medium text-go">
-                    <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Insured
-                  </span>
+              </div>
+              <div className="mt-3.5 flex items-baseline justify-between gap-4 px-1">
+                <h2 className="text-[17px] font-semibold tracking-[-0.01em]">
+                  {car.name} <span className="num font-normal text-muted">{car.year}</span>
+                </h2>
+                <span className="shrink-0 text-[14px] text-muted">
+                  <span className="num text-[17px] font-semibold text-ink">{naira(car.pricePerDay + (withDriver ? car.driverPerDay : 0))}</span> a day
                 </span>
               </div>
-              <div className="p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{car.name}</h2>
-                  <span className="num text-[13px] text-muted">{car.year}</span>
-                </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
-                  <Star className="h-3.5 w-3.5 fill-current text-[#E9A23B]" aria-hidden="true" />
-                  <span className="num text-ink">{car.rating.toFixed(1)}</span>
-                  <span>· {car.trips} trips · {car.area}</span>
-                </div>
-                <div className="mt-3 flex items-end justify-between border-t border-line pt-3">
-                  <span className="text-[13px] text-muted">
-                    {car.seats} seats · {car.transmission}
-                    {car.driverOnly && ' · Driver only'}
-                  </span>
-                  <span className="text-right">
-                    <span className="num block text-[18px] font-semibold">{naira(car.pricePerDay + (withDriver ? car.driverPerDay : 0))}</span>
-                    <span className="block text-[12px] text-muted">a day{withDriver ? ' with driver' : ''}</span>
-                  </span>
-                </div>
-              </div>
+              <p className="mt-1 flex items-center gap-1.5 px-1 text-[14px] text-muted">
+                <Star className="h-3.5 w-3.5 shrink-0 fill-current text-[#E9A23B]" aria-hidden="true" />
+                <span className="truncate">
+                  <span className="num">{car.rating.toFixed(1)}</span> · {car.area} · {car.seats} seats · {car.transmission}
+                  {car.driverOnly && ' · Driver only'}
+                </span>
+              </p>
             </Link>
           </li>
         ))}
       </ul>
       {data && cars.length === 0 && <p className="mt-6 text-[15px] text-muted">No cars match those filters.</p>}
 
-      <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-[22px] bg-night p-6 text-chalk sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <div className="font-serif text-[26px] leading-tight">Own a car? Earn from its idle days.</div>
-          <p className="mt-1 text-[14px] text-chalk/65">List it next to partner fleets. You set the price and the days.</p>
-        </div>
-        <button type="button" onClick={() => setOpen('list')} className="hop-press inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-signal px-5 text-[15px] font-semibold text-[#0E0F0C]">
-          <Plus className="h-4 w-4" aria-hidden="true" /> List my car
-        </button>
-      </div>
+      <button type="button" onClick={() => setOpen('list')} className="mt-14 flex w-full max-w-2xl items-center gap-4 rounded-[28px] bg-surface p-6 text-left hover:bg-ink/4">
+        <span className="flex-1">
+          <span className="block font-serif text-[24px] leading-tight">Own a car? Earn from its idle days.</span>
+          <span className="mt-1.5 block text-[15px] text-muted">You set the price and the days.</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-ink/30" aria-hidden="true" />
+      </button>
 
       <VerifyDialog open={open === 'verify'} onClose={() => setOpen(null)} />
       <ListCarDialog open={open === 'list'} onClose={() => setOpen(null)} />

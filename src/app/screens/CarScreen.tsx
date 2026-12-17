@@ -46,7 +46,7 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
     savedCarsStore.set(saved ? savedCars.filter((x) => x !== car.id) : [car.id, ...savedCars]);
     toast(saved ? 'Removed from saved cars.' : 'Car saved. Find it in Trips.');
   };
-  const pill = 'hop-press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-medium';
+  const pill = 'hop-press inline-flex min-h-11 items-center gap-2 rounded-full px-4.5 text-[15px]';
 
   return (
     <div className="shell pt-6 pb-28 lg:py-10">
@@ -56,65 +56,55 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
 
       <div className="mt-3 grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
         <div>
-          <div className="aspect-[16/10] overflow-hidden rounded-[24px] ring-1 ring-line">
+          <div className="aspect-[16/10] overflow-hidden rounded-[24px]">
             <CarPhoto car={car} />
           </div>
-          {car.photoCredit && <p className="mt-2 text-[12px] text-muted">Photo: {car.photoCredit}</p>}
+          {car.photoCredit && <p className="mt-2 text-[13px] text-muted">Photo: {car.photoCredit}</p>}
           <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="caption text-muted">{car.source} · {car.owner}</p>
-              <h1 className="mt-1 font-serif text-[36px] leading-[1.05] font-normal tracking-[-0.015em]">
+              <h1 className="font-serif text-[36px] leading-[1.05] font-normal tracking-[-0.015em]">
                 {car.name} <span className="num text-muted">{car.year}</span>
               </h1>
               <div className="mt-2 flex items-center gap-1.5 text-[14px] text-muted">
                 <Star className="h-4 w-4 fill-current text-[#E9A23B]" aria-hidden="true" />
-                <span className="num text-ink">{car.rating.toFixed(1)}</span> · {car.trips} trips
+                <span className="num text-ink">{car.rating.toFixed(1)}</span> · {car.trips} trips · {car.owner}
               </div>
-              <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-go/12 px-3 py-1 font-medium text-go">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Verified {car.source === 'Partner fleet' ? 'fleet' : 'owner'}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-go/12 px-3 py-1 font-medium text-go">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Insurance included
-                </span>
-              </div>
+              <p className="mt-2 flex items-center gap-1.5 text-[14px] text-go">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Verified {car.source === 'Partner fleet' ? 'fleet' : 'owner'}, insurance included
+              </p>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={toggleSave} aria-pressed={saved} className={`${pill} ${saved ? 'border-ink bg-ink text-paper' : 'border-line bg-surface hover:border-ink/40'}`}>
+              <button type="button" onClick={toggleSave} aria-pressed={saved} className={`${pill} bg-surface hover:bg-ink/6 ${saved ? 'text-signal-deep' : ''}`}>
                 {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />} {saved ? 'Saved' : 'Save'}
               </button>
-              <button type="button" onClick={() => setOpen('message')} className={`${pill} border-line bg-surface hover:border-ink/40`}>
+              <button type="button" onClick={() => setOpen('message')} className={`${pill} bg-surface hover:bg-ink/6`}>
                 <MessageCircle className="h-4 w-4" /> Message
               </button>
             </div>
           </div>
 
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 rounded-[24px] bg-surface p-6 sm:grid-cols-4">
             {[
               { icon: Armchair, label: `${car.seats} seats` },
               { icon: Gauge, label: car.transmission },
               { icon: Fuel, label: `${car.litresPer100km} L/100 km` },
               { icon: CarFront, label: car.kind },
             ].map((s) => (
-              <li key={s.label} className="flex items-center gap-2 rounded-2xl bg-surface px-4 py-3 text-[14px] ring-1 ring-line">
-                <s.icon className="h-4 w-4 text-muted" aria-hidden="true" /> {s.label}
+              <li key={s.label} className="flex items-center gap-3 text-[15px]">
+                <s.icon className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" /> {s.label}
               </li>
             ))}
           </ul>
 
-          <h2 className="mt-8 caption text-muted">Features</h2>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {car.features.map((f) => (
-              <li key={f} className="rounded-full border border-line px-3 py-1.5 text-[14px]">{f}</li>
-            ))}
-          </ul>
+          <h2 className="mt-9 text-[17px] font-semibold tracking-[-0.01em]">Features</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{car.features.join(', ')}</p>
 
-          <h2 className="mt-8 caption text-muted">Pickup</h2>
+          <h2 className="mt-9 text-[17px] font-semibold tracking-[-0.01em]">Pickup</h2>
           <p className="mt-2 flex items-center gap-2 text-[15px]">
             <MapPin className="h-4 w-4 text-signal-deep" aria-hidden="true" /> {car.area}. The exact address is shared after you book.
           </p>
 
-          <h2 className="mt-8 caption text-muted">How renting works</h2>
+          <h2 className="mt-9 text-[17px] font-semibold tracking-[-0.01em]">How renting works</h2>
           <ul className="mt-2 space-y-2">
             {POLICIES.map((p) => (
               <li key={p} className="flex gap-2 text-[15px] text-ink/80">
@@ -126,7 +116,7 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
 
         {/* Booking panel */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
-          <div className="rounded-[24px] bg-surface p-5 shadow-[0_1px_2px_rgb(14_15_12/0.05),0_24px_48px_-30px_rgb(14_15_12/0.4)] ring-1 ring-line sm:p-6">
+          <div className="rounded-[28px] bg-surface p-5 sm:p-7">
             {!car.driverOnly && (
               <div className="grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="group" aria-label="Driver">
                 {[
@@ -149,11 +139,11 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
             <div className="mt-5 flex items-center justify-between">
               <span className="text-[15px]">Days</span>
               <div className="flex items-center gap-1">
-                <button type="button" onClick={() => setDays((d) => Math.max(1, d - 1))} aria-label="One day fewer" className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-line hover:ring-ink/40">
+                <button type="button" onClick={() => setDays((d) => Math.max(1, d - 1))} aria-label="One day fewer" className="grid h-11 w-11 place-items-center rounded-full bg-ink/6 hover:bg-ink/10">
                   <Minus className="h-4 w-4" />
                 </button>
                 <span className="num w-10 text-center text-[18px] font-medium" aria-live="polite">{days}</span>
-                <button type="button" onClick={() => setDays((d) => Math.min(14, d + 1))} aria-label="One day more" className="grid h-11 w-11 place-items-center rounded-full ring-1 ring-line hover:ring-ink/40">
+                <button type="button" onClick={() => setDays((d) => Math.min(14, d + 1))} aria-label="One day more" className="grid h-11 w-11 place-items-center rounded-full bg-ink/6 hover:bg-ink/10">
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
@@ -167,7 +157,7 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
               <input id="km" type="range" min={20} max={200} step={10} value={kmPerDay} onChange={(e) => setKmPerDay(Number(e.target.value))} className="hop-range hop-range-light mt-2 w-full" />
             </div>
 
-            <dl className="mt-5 space-y-2 border-t border-line pt-4 text-[15px]">
+            <dl className="mt-6 space-y-2.5 text-[15px]">
               <Row label={`Car · ${days} day${days > 1 ? 's' : ''}`} value={naira(rental)} />
               {withDriver && <Row label={`Driver · ${days} day${days > 1 ? 's' : ''}`} value={naira(driver)} />}
               <Row label="Refundable deposit" value={naira(car.deposit)} />
@@ -189,10 +179,10 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
       </div>
 
       {/* Phones: price and booking stay in thumb reach */}
-      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-line bg-paper/96 px-5 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 bg-paper px-5 pt-3 pb-2 lg:hidden">
         <div>
           <div className="num text-[18px] font-semibold">{naira(dueNow)}</div>
-          <div className="text-[12px] text-muted">due when you book · deposit refunded</div>
+          <div className="text-[13px] text-muted">with {naira(car.deposit)} deposit, refunded</div>
         </div>
         <button type="button" onClick={() => setOpen('book')} className="hop-press inline-flex h-12 items-center rounded-full bg-signal px-6 text-[15px] font-semibold text-[#0E0F0C]">
           Book
@@ -208,7 +198,7 @@ export function CarScreen({ id, params }: { id: string; params: URLSearchParams 
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-4 ${strong ? 'border-t border-line pt-2 font-semibold' : ''}`}>
+    <div className={`flex justify-between gap-4 ${strong ? 'pt-1 text-[17px] font-semibold' : ''}`}>
       <dt className={strong ? '' : 'text-muted'}>{label}</dt>
       <dd className="num">{value}</dd>
     </div>

@@ -99,7 +99,7 @@ export function HomeSafeCard({ check, now, clock, onHome, onPause, onResume, onO
   const reduce = useReducedMotion();
   const who = firstName(check.contact.name);
   const s = check.status;
-  const small = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium ring-1 ring-line hover:ring-ink/40';
+  const small = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium bg-ink/6 hover:bg-ink/10';
   const home = (
     <button type="button" onClick={onHome} className="hop-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-go px-5 text-[15px] font-semibold text-white">
       <Check className="h-4 w-4" aria-hidden="true" /> I’m home
@@ -114,11 +114,11 @@ export function HomeSafeCard({ check, now, clock, onHome, onPause, onResume, onO
       transition={{ duration: 0.3, ease: EASE }}
       aria-label="Home-safe check"
       role={s === 'asking' ? 'alert' : undefined}
-      className={`mt-3 rounded-[22px] p-5 ring-1 ${s === 'asking' ? 'bg-surface ring-2 ring-ink/50' : 'bg-surface ring-line'}`}
+      className={`mt-3 rounded-[28px] bg-surface p-6 ${s === 'asking' ? 'ring-2 ring-signal' : ''}`}
     >
       <div className="flex items-center gap-2 text-[13px] font-semibold text-muted">
         <ShieldCheck className="h-4 w-4 text-go" aria-hidden="true" /> Home-safe check
-        {s === 'paused' && <span className="rounded-full bg-ink/8 px-2 py-0.5 text-[12px] font-medium">Paused</span>}
+        {s === 'paused' && <span className="rounded-full bg-ink/8 px-2 py-0.5 text-[13px] font-medium">Paused</span>}
       </div>
 
       {s === 'watching' && (
@@ -202,7 +202,7 @@ export function HomeSafeCard({ check, now, clock, onHome, onPause, onResume, onO
 function Message({ to, text }: { to: string; text: string }) {
   return (
     <figure className="mt-3 rounded-2xl bg-ink/5 p-4">
-      <figcaption className="flex items-center justify-between gap-2 text-[12px] text-muted">
+      <figcaption className="flex items-center justify-between gap-2 text-[13px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" /> SMS to {to}
         </span>
@@ -223,7 +223,7 @@ interface BarProps {
 
 /** Share my trip, the home-safe check and the emergency numbers, one tap each. */
 export function SafetyBar({ check, onSetUp, share }: BarProps) {
-  const pill = 'inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface px-4 text-[14px] font-medium ring-1 ring-line hover:ring-ink/40';
+  const pill = 'flex min-h-15 w-full items-center gap-4 px-5 text-left text-[16px] hover:bg-ink/3';
 
   const shareTrip = async () => {
     const url = window.location.href;
@@ -241,20 +241,20 @@ export function SafetyBar({ check, onSetUp, share }: BarProps) {
   };
 
   return (
-    <div className="mt-5">
-      <h2 className="text-[15px] font-semibold">Safety</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
+    <div className="mt-9">
+      <h2 className="px-1 text-[17px] font-semibold tracking-[-0.01em]">Safety</h2>
+      <div className="mt-3 divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
         <button type="button" onClick={() => void shareTrip()} className={pill}>
-          <Share2 className="h-4 w-4" aria-hidden="true" /> Share my trip
+          <Share2 className="h-5 w-5 text-muted" aria-hidden="true" /> Share my trip
         </button>
         {!check && (
           <button type="button" onClick={onSetUp} className={pill}>
-            <ShieldCheck className="h-4 w-4 text-go" aria-hidden="true" /> Home-safe check
+            <ShieldCheck className="h-5 w-5 text-go" aria-hidden="true" /> Home-safe check
           </button>
         )}
         {EMERGENCY.map((e) => (
           <a key={e.number} href={`tel:${e.number}`} className={pill} aria-label={`Call ${e.number}, ${e.label}`}>
-            <Phone className="h-4 w-4 text-[#C4373C]" aria-hidden="true" /> <span className="num">{e.number}</span>
+            <Phone className="h-5 w-5 text-[#C4373C]" aria-hidden="true" /> <span className="flex-1">{e.label}</span> <span className="num text-muted">{e.number}</span>
           </a>
         ))}
       </div>

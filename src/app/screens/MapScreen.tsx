@@ -30,15 +30,15 @@ export function MapScreen() {
   return (
     <MapLayout
       initialSnap="peek"
-      map={(padding) => <HopMap time={time} padding={padding} />}
+      map={(padding) => <HopMap time={time} padding={padding} switcher />}
       header={
         <div>
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[13px] text-muted">Lagos traffic at</p>
-              <div className="num text-[34px] leading-none font-light tracking-[-0.02em]">{time}</div>
+              <p className="text-[14px] text-muted">Lagos traffic, simulated</p>
+              <div className="num mt-1 text-[40px] leading-none font-light tracking-[-0.02em]">{time}</div>
             </div>
-            <button type="button" onClick={() => setReporting(true)} className="hop-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[14px] font-medium hover:border-ink/40">
+            <button type="button" onClick={() => setReporting(true)} className="hop-press inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4.5 text-[15px]">
               <Flag className="h-4 w-4" aria-hidden="true" /> Report
             </button>
           </div>
@@ -54,27 +54,25 @@ export function MapScreen() {
             aria-valuetext={time}
             className="hop-range hop-range-light mt-4 w-full"
           />
-          <div className="mt-1 flex justify-between text-[11px] text-muted">
-            <span>05:00</span>
-            <span>Morning rush</span>
-            <span>Midday</span>
-            <span>Evening rush</span>
-            <span>23:00</span>
+          <div className="mt-2 flex justify-between text-[13px] text-muted">
+            <span>Morning</span>
+            <span>Afternoon</span>
+            <span>Night</span>
           </div>
         </div>
       }
     >
-      <h2 className="text-[15px] font-semibold">Main roads at {time}</h2>
-      <p className="mt-0.5 text-[13px] text-muted">Tap a direction to plan that trip. Traffic is simulated for the demo.</p>
-      <div className="mt-3 grid gap-2">
+      <h2 className="mt-3 px-1 text-[17px] font-semibold tracking-[-0.01em]">Main roads</h2>
+      <p className="mt-0.5 px-1 text-[14px] text-muted">Tap a direction to plan that trip.</p>
+      <div className="mt-3 grid gap-3">
         {net?.corridors.map((c) => <CorridorCard key={c.id} corridor={c} time={time} />)}
       </div>
       {reports.length > 0 && (
         <>
-          <h2 className="mt-6 text-[15px] font-semibold">Your reports</h2>
-          <ul className="mt-2 divide-y divide-line overflow-hidden rounded-[18px] bg-surface ring-1 ring-line">
+          <h2 className="mt-9 px-1 text-[17px] font-semibold tracking-[-0.01em]">Your reports</h2>
+          <ul className="mt-2 divide-y divide-line overflow-hidden rounded-[24px] bg-surface">
             {reports.slice(0, 5).map((r) => (
-              <li key={r.id} className="px-4 py-3 text-[14px]">
+              <li key={r.id} className="px-5 py-3.5 text-[15px]">
                 {REPORT_KINDS.find((k) => k.id === r.kind)?.label} near <span className="font-medium">{places.find((p) => p.id === r.placeId)?.name}</span>
                 {r.note && <span className="block text-[13px] text-muted">“{r.note}”</span>}
               </li>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { CarFront, CircleUser, Map as MapIcon, Moon, Route, Sun, Ticket, type LucideIcon } from 'lucide-react';
 import { Link } from '../components/Link';
 import { Logo } from '../components/Navbar';
@@ -16,6 +16,9 @@ import { PrivacyScreen } from './screens/PrivacyScreen';
 import { RentScreen } from './screens/RentScreen';
 import { TripScreen } from './screens/TripScreen';
 import { TripsScreen } from './screens/TripsScreen';
+import { Tour } from './features/Tour';
+import { useStrings } from './i18n';
+import { useIdentity } from './identity';
 import { themeStore, useDark, useRole } from './store';
 import { Toaster } from './ui';
 
@@ -28,6 +31,19 @@ const TABS: { id: Tab; label: string; path: string; icon: LucideIcon }[] = [
   { id: 'trips', label: 'Trips', path: '/app/trips', icon: Ticket },
   { id: 'account', label: 'Account', path: '/app/account', icon: CircleUser },
 ];
+
+/** Screens where the map fills the page and the header floats over it on phones. */
+const MAP_PATHS = ['/app', '/app/plan', '/app/go', '/app/day', '/app/airport', '/app/map'];
+
+const onlineSubscribe = (cb: () => void) => {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => {
+    window.removeEventListener('online', cb);
+    window.removeEventListener('offline', cb);
+  };
+};
+const useOnline = () => useSyncExternalStore(onlineSubscribe, () => navigator.onLine, () => true);
 
 const ROUTES: Record<string, { tab: Tab; title: string }> = {
   '/app': { tab: 'plan', title: 'Plan a trip' },
@@ -49,6 +65,9 @@ const ROUTES: Record<string, { tab: Tab; title: string }> = {
 export default function HopApp() {
   const key = useLocationKey();
   const role = useRole();
+  const me = useIdentity();
+  const s = useStrings();
+  const online = useOnline();
   const dark = useDark();
   const url = new URL(key, window.location.origin);
   const path = url.pathname.replace(/\/$/, '') || '/app';
@@ -87,11 +106,11 @@ export default function HopApp() {
   }
 
   return (
-    <div className={`min-h-svh bg-paper text-ink ${dark ? 'hop-dark' : ''}`}>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur sm:px-6">
-        <Link to="/app" className="flex items-center gap-3" aria-label="Hop, plan a trip">
+    <div className={`hop-app min-h-svh bg-paper text-ink ${dark ? 'hop-dark' : ''}`}>
+      <header className={`sticky top-0 z-30 flex h-14 items-center justify-between gap-3 px-5 sm:px-6 lg:bg-paper ${MAP_PATHS.includes(path) ? 'pointer-events-none lg:pointer-events-auto' : 'bg-paper/92 backdrop-blur'}`}>
+        <Link to="/app" className="pointer-events-auto -ml-2 flex min-h-11 items-center gap-2.5 rounded-full px-2" aria-label="Hop, plan a trip">
           <Logo />
-          <span className="rounded-full border border-line px-2 py-0.5 text-[12px] text-muted">Demo</span>
+          <span className="text-[13px] text-muted">Demo</span>
         </Link>
         <nav className="hidden items-center gap-1 text-[14px] lg:flex" aria-label="App">
           {TABS.map((t) => (
@@ -99,14 +118,14 @@ export default function HopApp() {
               key={t.id}
               to={t.path}
               aria-current={route.tab === t.id ? 'page' : undefined}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 ${route.tab === t.id ? 'bg-ink text-paper' : 'text-muted hover:bg-ink/5 hover:text-ink'}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 ${route.tab === t.id ? 'bg-ink/6 font-medium text-ink' : 'text-muted hover:text-ink'}`}
             >
-              <t.icon className="h-4 w-4" aria-hidden="true" />
-              {t.label}
+              {s.tabs[t.id]}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1">
+        {/* On phones both of these live in the Account tab */}
+        <div className="hidden items-center gap-1 lg:flex">
           <button
             type="button"
             onClick={() => themeStore.set(dark ? 'light' : 'dark')}
@@ -116,17 +135,23 @@ export default function HopApp() {
             {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
           <Link to="/app/account" className="inline-flex min-h-11 items-center gap-2 rounded-full pr-1 pl-2 text-[13px] text-muted hover:text-ink" aria-label={role === 'admin' ? 'Account, staff view on' : 'Account'}>
-            <span className="hidden sm:inline">{role === 'admin' ? 'Staff view' : 'Ada'}</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-signal text-[13px] font-semibold text-[#0E0F0C]">A</span>
+            <span className="hidden sm:inline">{role === 'admin' ? 'Staff view' : me.name}</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-signal text-[13px] font-semibold text-[#0E0F0C]">{me.initial}</span>
           </Link>
         </div>
       </header>
 
-      <div className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">{screen}</div>
+      {!online && (
+        <p role="status" className="relative z-30 bg-paper px-5 py-2 text-center text-[14px]">
+          You’re offline. Hop can’t find new routes until you’re back online.
+        </p>
+      )}
+
+      <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">{screen}</div>
 
       {/* Phones: tab bar */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/96 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="App"
       >
         <ul className="grid grid-cols-5">
@@ -137,12 +162,10 @@ export default function HopApp() {
                 <Link
                   to={t.path}
                   aria-current={active ? 'page' : undefined}
-                  className={`hop-press flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[11px] ${active ? 'font-semibold text-ink' : 'text-muted'}`}
+                  className={`hop-press flex h-16 flex-col items-center justify-center gap-1 text-[12px] transition-colors ${active ? 'font-semibold text-signal-deep' : 'text-muted'}`}
                 >
-                  <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? 'bg-ink text-paper' : ''}`}>
-                    <t.icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </span>
-                  {t.label}
+                  <t.icon className="h-[23px] w-[23px]" strokeWidth={active ? 2.2 : 1.7} aria-hidden="true" />
+                  {s.tabs[t.id]}
                 </Link>
               </li>
             );
@@ -150,6 +173,7 @@ export default function HopApp() {
         </ul>
       </nav>
 
+      {path === '/app' && <Tour />}
       <Toaster />
       {/* Dialogs render here, above the tab bar and inside the theme */}
       <div id="hop-layer" />

@@ -11,16 +11,16 @@ export function PrivacyRows() {
   const [deleting, setDeleting] = useState(false);
   return (
     <>
-      <Link to="/app/privacy" className="flex min-h-14 w-full items-center justify-between rounded-none px-4 text-[15px] hover:bg-ink/4">
-        <span className="flex items-center gap-2"><FileText className="h-4 w-4" aria-hidden="true" /> Privacy policy</span>
-        <ChevronRight className="h-4 w-4 text-muted" />
+      <Link to="/app/privacy" className="flex min-h-15 w-full items-center justify-between rounded-none px-5 text-[16px] hover:bg-ink/3">
+        <span className="flex items-center gap-4"><FileText className="h-5 w-5 text-muted" aria-hidden="true" /> Privacy policy</span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-ink/30" />
       </Link>
-      <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-4 py-2 text-[15px] hover:bg-ink/4">
-        <span className="flex items-center gap-2">
-          <LocateFixed className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <label className="flex min-h-15 cursor-pointer items-center justify-between gap-4 px-5 py-2 text-[16px] hover:bg-ink/3">
+        <span className="flex items-center gap-4">
+          <LocateFixed className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
           <span>
             <span className="block">Use my location</span>
-            <span className="block text-[13px] text-muted">Only when you tap “Use my location”. It stays on this phone.</span>
+            <span className="block text-[13px] text-muted">Only when you ask. It stays on this phone.</span>
           </span>
         </span>
         <input
@@ -31,11 +31,11 @@ export function PrivacyRows() {
             locationOkStore.set(e.target.checked);
             toast(e.target.checked ? 'Hop can use your location when you ask.' : 'Hop won’t use your location. You can also turn it off in your browser.');
           }}
-          className="h-5 w-5 shrink-0 accent-[var(--color-signal)]"
+          className="hop-switch"
         />
       </label>
-      <button type="button" onClick={() => setDeleting(true)} className="flex min-h-14 w-full items-center gap-2 px-4 text-left text-[15px] text-signal-deep hover:bg-ink/4">
-        <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete my data
+      <button type="button" onClick={() => setDeleting(true)} className="flex min-h-15 w-full items-center gap-4 px-5 text-left text-[16px] text-signal-deep hover:bg-ink/3">
+        <Trash2 className="h-5 w-5" aria-hidden="true" /> Delete my data
       </button>
       <DeleteDataDialog open={deleting} onClose={() => setDeleting(false)} />
     </>
